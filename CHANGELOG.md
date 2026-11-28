@@ -1,3 +1,12 @@
+# [0.5.0](https://github.com/wing-land/ui/compare/v0.4.0...v0.5.0) (2026-11-28)
+
+
+### Features
+
+* **icon:** Add rss icon ([3d76722](https://github.com/wing-land/ui/commit/3d7672201b9dc84b7b021c0f6da8be11ae9896d0))
+* **image:** Fade in images once loaded and hide alt text while loading ([8abec2e](https://github.com/wing-land/ui/commit/8abec2e7ba87c2ebc75ada608652bbdb17d8a706))
+* **photo-album:** Add album description to the viewer ([8c6954f](https://github.com/wing-land/ui/commit/8c6954f4a17f03cb779e4c515524b6137949193b))
+
 # [0.4.0](https://github.com/wing-land/ui/compare/v0.3.0...v0.4.0) (2026-11-28)
 
 
