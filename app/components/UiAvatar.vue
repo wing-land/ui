@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
+import { useImageLoading } from '../lib/image-loading'
 
 const props = withDefaults(
   defineProps<{
@@ -17,6 +18,8 @@ const props = withDefaults(
 )
 const failed = shallowRef(false)
 const image = useTemplateRef<HTMLImageElement>('image')
+const root = useTemplateRef<HTMLElement>('root')
+useImageLoading(root)
 // With SSR the image can fail before hydration, so the error event is never seen.
 onMounted(() => {
   if (image.value?.complete && image.value.naturalWidth === 0) failed.value = true
@@ -38,7 +41,7 @@ const fontSizePx = computed(() => `${Math.round(props.size * 0.4)}px`)
 </script>
 
 <template>
-  <span class="ui-avatar">
+  <span ref="root" class="ui-avatar">
     <img
       v-if="src && !failed"
       ref="image"
@@ -62,6 +65,7 @@ const fontSizePx = computed(() => `${Math.round(props.size * 0.4)}px`)
 
 <style scoped lang="scss">
 @use '../assets/scss/component-base';
+@use '../assets/scss/image-loading';
 
 @include component-base.base;
 
@@ -81,6 +85,8 @@ const fontSizePx = computed(() => `${Math.round(props.size * 0.4)}px`)
     width: 100%;
     height: 100%;
     object-fit: cover;
+
+    @include image-loading.reveal;
   }
 }
 .ui-avatar__initials {

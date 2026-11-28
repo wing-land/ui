@@ -1,0 +1,18 @@
+// Pairs with useImageLoading(): an image shows the surface behind it while loading, then fades in.
+// `color: transparent` hides the alt text some browsers draw in place of an unloaded image;
+// screen readers still read the alt attribute. `$transition` lets a component keep its own
+// transitions, such as a hover zoom, alongside the fade.
+@mixin reveal($transition: null) {
+  color: transparent;
+  transition:
+    opacity 200ms ease-out,
+    $transition;
+
+  &[data-ui-loading] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
