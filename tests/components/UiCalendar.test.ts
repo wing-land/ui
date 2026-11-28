@@ -71,4 +71,42 @@ describe('UiCalendar', () => {
       review.getBoundingClientRect().left,
     )
   })
+
+  it('shows a compact month of day links with marked days', async () => {
+    const screen = await render(UiCalendar, {
+      props: {
+        events,
+        size: 'compact',
+        label: 'November',
+        today: '2026-11-16',
+        date: '2026-11-12',
+        dayHref: (day: string) => `/dates/${day}`,
+        markedDays: ['2026-11-12'],
+        markedLabel: 'has a page',
+      },
+    })
+    await expect.element(screen.getByRole('table', { name: 'November' })).toBeVisible()
+    const marked = screen.getByRole('link', { name: 'Thursday, November 12, has a page' })
+    await expect.element(marked).toHaveAttribute('href', '/dates/2026-11-12')
+    await expect.element(marked).toHaveAttribute('aria-current', 'page')
+    await expect
+      .element(screen.getByRole('link', { name: 'Monday, November 16, Today' }))
+      .toHaveAttribute('aria-current', 'date')
+    expect(screen.container.querySelector('.ui-calendar__chip')).toBeNull()
+    await expectAccessible(screen.container)
+  })
+
+  it('selects a day with a button when there are no day links', async () => {
+    const screen = await render(UiCalendar, {
+      props: {
+        events: [],
+        size: 'compact',
+        label: 'November',
+        today: '2026-11-16',
+        date: '2026-11-16',
+      },
+    })
+    await screen.getByRole('button', { name: /November 20/ }).click()
+    expect(screen.emitted('update:date')).toEqual([['2026-11-20']])
+  })
 })

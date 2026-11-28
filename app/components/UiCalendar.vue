@@ -29,8 +29,20 @@ const props = withDefaults(
     /** Events shown in a month cell before the rest are counted. */
     maxPerDay?: number
     linkComponent?: UiLinkComponent
+    /** `compact` shows a small month of day numbers without events, such as a date picker in a side column. */
+    size?: 'default' | 'compact'
+    /** In the compact size, makes each day a link to this URL instead of a button that selects it. */
+    dayHref?: (day: string) => string
+    /** Days to underline in the compact size, such as days that have a page. */
+    markedDays?: readonly string[]
+    /** Read after a marked day's name, such as "has a page". */
+    markedLabel?: string
   }>(),
   {
+    size: 'default',
+    dayHref: undefined,
+    markedDays: () => [],
+    markedLabel: undefined,
     view: 'month',
     weekStartsOn: 0,
     startHour: 8,
@@ -137,6 +149,21 @@ const cells = computed(() =>
   }),
 )
 const weekdayHeaders = computed(() => cells.value.slice(0, 7).map((cell) => cell.day))
+const marked = computed(() => new Set(props.markedDays))
+
+function miniLabel(day: string) {
+  const parts = [fullFormat.value.format(parseDate(day))]
+  if (day === props.today) parts.push(ui.value.messages.calendar.today)
+  if (marked.value.has(day) && props.markedLabel) parts.push(props.markedLabel)
+  return parts.join(', ')
+}
+
+// A link to the shown day is the current page; otherwise today is marked as the current date.
+function miniCurrent(day: string) {
+  if (props.dayHref && day === date.value) return 'page'
+  return day === props.today ? 'date' : undefined
+}
+
 const weeks = computed(() =>
   Array.from({ length: cells.value.length / 7 }, (_, index) =>
     cells.value.slice(index * 7, index * 7 + 7),
@@ -214,11 +241,49 @@ const timeline = computed(() =>
 <template>
   <section
     class="ui-calendar"
-    :class="`ui-calendar--${view}`"
-    :aria-label="view === 'month' ? undefined : label"
+    :class="size === 'compact' ? 'ui-calendar--compact' : `ui-calendar--${view}`"
+    :aria-label="view === 'month' || size === 'compact' ? undefined : label"
   >
+    <table v-if="size === 'compact'" class="ui-calendar__mini" :aria-label="label">
+      <thead>
+        <tr>
+          <th v-for="day in weekdayHeaders" :key="day" scope="col" :class="weekend(day)">
+            <span aria-hidden="true">{{ weekdayName(day) }}</span>
+            <UiVisuallyHidden>{{ weekdayLongName(day) }}</UiVisuallyHidden>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(week, index) in weeks" :key="index">
+          <td v-for="cell in week" :key="cell.day">
+            <template v-if="cell.inMonth">
+              <component
+                :is="dayHref ? (linkComponent ?? ui.linkComponent) : 'button'"
+                :href="dayHref?.(cell.day)"
+                :type="dayHref ? undefined : 'button'"
+                class="ui-calendar__mini-day"
+                :class="[
+                  weekend(cell.day),
+                  {
+                    'is-today': cell.day === today,
+                    'is-marked': marked.has(cell.day),
+                    'is-selected': cell.day === date,
+                  },
+                ]"
+                :aria-current="miniCurrent(cell.day)"
+                :aria-pressed="dayHref ? undefined : cell.day === date"
+                @click="dayHref ? undefined : (date = cell.day)"
+                ><span aria-hidden="true">{{ dayNumber(cell.day) }}</span
+                ><UiVisuallyHidden>{{ miniLabel(cell.day) }}</UiVisuallyHidden></component
+              >
+            </template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
     <table
-      v-if="view === 'month'"
+      v-else-if="view === 'month'"
       ref="grid"
       class="ui-calendar__month"
       role="grid"
@@ -371,6 +436,77 @@ const timeline = computed(() =>
 @use '../assets/scss/component-base';
 
 @include component-base.base;
+
+.ui-calendar.ui-calendar--compact {
+  border: 0;
+  border-radius: 0;
+}
+.ui-calendar__mini {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+
+  th {
+    padding: 2px 0 6px;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 400;
+
+    &.is-sunday {
+      color: var(--color-danger);
+    }
+
+    &.is-saturday {
+      color: var(--color-info);
+    }
+  }
+
+  td {
+    padding: 2px 0;
+  }
+}
+.ui-calendar__mini-day {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  &.is-marked {
+    font-weight: 600;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+
+  &.is-selected:not(.is-today) {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+
+  &.is-today {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+  }
+}
 
 .ui-calendar {
   container: ui-calendar / inline-size;

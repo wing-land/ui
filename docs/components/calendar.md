@@ -10,7 +10,11 @@ api:
       startHour: 'First hour of the time grid in the week and day views.'
       endHour: 'Hour where the time grid ends in the week and day views.'
       maxPerDay: 'Events shown in a month cell before the rest are counted.'
-      linkComponent: 'Component used for event links. Defaults to `linkComponent` in the [config](../config.md).'
+      linkComponent: 'Component used for event and day links. Defaults to `linkComponent` in the [config](../config.md).'
+      size: '`compact` shows a small month of day numbers without events, for a side column. `view` is ignored.'
+      dayHref: 'In the compact size, makes each day a link to the returned URL. Without it, each day is a button that selects it.'
+      markedDays: 'Days to underline with a dotted line in the compact size, as `YYYY-MM-DD`.'
+      markedLabel: 'Text read after a marked day, such as "has a page".'
       date: 'Selected day as `YYYY-MM-DD`. It also decides which month, week, or day is shown. Use `v-model:date`.'
     slots:
       event: 'Text of an event. Receives `event`. Defaults to its title.'
@@ -38,11 +42,19 @@ An event with `kind: 'deadline'` marks a point in time: a hollow square in the m
 
 In the month view, a cell shows up to `maxPerDay` events and counts the rest. Below 560px, cells show only the marks, so show the selected day's events elsewhere, for example in a list next to the calendar.
 
+### Compact size
+
+For a small month in a side column, set `size="compact"`. It shows only day numbers: today is filled, the selected day is outlined, and `markedDays` are underlined with a dotted line. With `dayHref`, each day is a link, for example to a page about that day; without it, each day is a button that selects it.
+
+<DocsDemo name="UiCalendarCompact" />
+
 ### Accessibility
 
 The month view is a grid (`role="grid"`): weekdays are column headers with their full names, and each day is a grid cell. The selected day has `aria-selected`, and today has `aria-current="date"`. Each day's name gives the full date and, because the event chips are hidden from screen readers, the number and titles of its events. Only the selected day is in the tab order, and selection follows focus: the arrow keys move by day and week, Home and End move to the start and end of the week, and Page Up and Page Down move by month. Days of the neighbouring months are shown in the muted color rather than faded, so they keep enough contrast.
 
 In the week and day views, each day's events are a group named by the date, and all-day events are a separate group. Timed events read their start and end times, and deadlines are read with "Due" before the time. Events with `href` are links. The week's day headers are named by their visible text, so voice control can find them, followed by today and the day's events.
+
+In the compact size, the month is a plain table: each day is a link or a button in the tab order, named by its full date, today, and `markedLabel` when it is marked. Today has `aria-current="date"`, and with `dayHref` the selected day has `aria-current="page"`; without it, the selected button has `aria-pressed`.
 
 The month view's event chips are not links. Show the selected day's events as links elsewhere, for example in a list next to the calendar.
 
