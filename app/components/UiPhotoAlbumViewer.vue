@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { useClipboard } from '../lib/clipboard'
 import { useUiConfig } from '../lib/config'
+import { preloadImages, useImageLoading } from '../lib/image-loading'
 import type { UiPhotoAlbum as Album } from '../lib/types'
 import UiButton from './UiButton.vue'
 import UiModal from './UiModal.vue'
@@ -49,6 +50,13 @@ const activeAlbum = shallowRef<Album | null>(null)
 const activePhotoIndex = shallowRef(0)
 const modalOpen = shallowRef(false)
 const activePhoto = computed(() => activeAlbum.value?.photos[activePhotoIndex.value])
+const imageWrap = shallowRef<HTMLElement | null>(null)
+useImageLoading(imageWrap)
+
+// Fetch the neighbors in advance so moving between photos rarely waits.
+watch([activeAlbum, activePhotoIndex], ([album, index]) => {
+  if (album) preloadImages([album.photos[index - 1]?.src, album.photos[index + 1]?.src])
+})
 
 function open(album: Album, photoIndex = 0) {
   if (!album.photos.length) return
@@ -99,6 +107,7 @@ defineExpose({ open })
     ref="modal"
     class="ui-photo-album-viewer"
     :label="activeAlbum ? `${activeAlbum.title} ${text.albumSuffix}` : text.album"
+    :description="activeAlbum?.description"
     size="large"
     @open="onModalOpen"
     @close="onModalClose"
@@ -123,7 +132,7 @@ defineExpose({ open })
     <div v-if="modalOpen && activeAlbum && activePhoto" class="viewer">
       <figure>
         <div class="viewer-stage">
-          <div class="viewer-image-wrap">
+          <div ref="imageWrap" class="viewer-image-wrap">
             <img
               :key="activePhoto.src"
               :src="activePhoto.src"
@@ -158,6 +167,7 @@ defineExpose({ open })
 
 <style scoped lang="scss">
 @use '../assets/scss/component-base';
+@use '../assets/scss/image-loading';
 
 @include component-base.base;
 
@@ -201,6 +211,8 @@ defineExpose({ open })
     width: auto;
     height: auto;
     object-fit: contain;
+
+    @include image-loading.reveal;
   }
 }
 // Over the image on wide screens; a row under it on narrow ones so thumbs can reach.

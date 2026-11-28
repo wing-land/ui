@@ -23,7 +23,7 @@ Adds a caption and an enlarged view to an image in a post.
 
 ### Usage
 
-Put the image shown in the body in the default slot, and pass the URL of the image to enlarge as `src`. Pressing the image opens it in [UiImageLightbox](./photo-album.md#uiimagelightbox), and the caption is shown both below the image and at the top of the enlarged view.
+Put the image shown in the body in the default slot, and pass the URL of the image to enlarge as `src`. Pressing the image opens it in [UiImageLightbox](./photo-album.md#uiimagelightbox), and the caption is shown both below the image and at the top of the enlarged view. The image fades in once it loads, as in UiImageLightbox.
 
 ### Accessibility
 

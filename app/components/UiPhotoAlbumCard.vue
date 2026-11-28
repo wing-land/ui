@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import { useUiConfig, type UiLinkComponent } from '../lib/config'
+import { useImageLoading } from '../lib/image-loading'
 
 withDefaults(
   defineProps<{
@@ -25,6 +27,8 @@ withDefaults(
   },
 )
 const ui = useUiConfig()
+const coverFrame = shallowRef<HTMLElement | null>(null)
+useImageLoading(coverFrame)
 </script>
 
 <template>
@@ -35,7 +39,7 @@ const ui = useUiConfig()
     :type="href ? undefined : 'button'"
     :aria-label="openLabel"
   >
-    <span class="album-cover"
+    <span ref="coverFrame" class="album-cover"
       ><img
         :src="cover"
         :alt="coverAlt"
@@ -54,6 +58,7 @@ const ui = useUiConfig()
 
 <style scoped lang="scss">
 @use '../assets/scss/component-base';
+@use '../assets/scss/image-loading';
 
 @include component-base.base;
 
@@ -93,11 +98,8 @@ const ui = useUiConfig()
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 180ms ease;
 
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+    @include image-loading.reveal(transform 180ms ease);
   }
 }
 .album-info {

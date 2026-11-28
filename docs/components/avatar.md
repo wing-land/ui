@@ -43,7 +43,7 @@ A round image that represents a person or account. When there is no image, or it
 
 ### Usage
 
-The initials are the first letter of each word in the name, up to two letters. To change the size with the screen width, override `width` and `height` in your own CSS.
+The initials are the first letter of each word in the name, up to two letters. To change the size with the screen width, override `width` and `height` in your own CSS. While the image loads, the circle shows the surface color, and the image fades in once it arrives; if it fails to load, the initials are shown instead.
 
 ### Accessibility
 

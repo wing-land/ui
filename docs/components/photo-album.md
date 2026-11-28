@@ -50,6 +50,8 @@ A card that shows the cover, title, photo count, and tags of a photo album.
 
 By default it is a button that opens [UiPhotoAlbumViewer](#uiphotoalbumviewer). If each album has its own page, pass `href` to make the card a link. The card fills the width of its container, such as a grid cell. When the card is 300px or narrower, the photo count moves below the title. It sizes its layout from its container, so it cannot shrink to fit its content: in a flex item without a width, `width: fit-content`, or an absolutely positioned box, give it a width.
 
+While the cover loads, the square shows the surface color, and the cover fades in once it arrives.
+
 ### Accessibility
 
 The whole card is a single button or link. By default its accessible name comes from its visible text: the cover description, title, count, and tags. To say what happens instead, pass `openLabel`, such as "Open the summer trip album"; it replaces the visible text, so keep the title in it for voice control users.
@@ -70,11 +72,11 @@ Browses a photo album one photo at a time in a modal. The previous and next butt
 
 ### Usage
 
-Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo. When the album has `href`, a button next to the close button copies its full URL.
+Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo. When the album has `description`, it is shown above the photo. When the album has `href`, a button next to the close button copies its full URL. Each photo fades in once it loads, and the photos before and after the current one are downloaded in advance.
 
 ### Accessibility
 
-Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`. The previous and next buttons stay in place and are disabled at the first and last photo. Copying the link is announced with a status message.
+Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. The album description is announced as the dialog's description. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`. The previous and next buttons stay in place and are disabled at the first and last photo. Copying the link is announced with a status message.
 
 ### API
 
@@ -92,7 +94,7 @@ Shows an image large in a modal when it is pressed.
 
 ### Usage
 
-Put the image shown in the body in the default slot, and pass the URL of the image to enlarge as `src`. The large image loads only when the modal opens. To also show a caption, use [UiFigure](./figure.md#uifigure).
+Put the image shown in the body in the default slot, and pass the URL of the image to enlarge as `src`. The large image loads only when the modal opens. While the image in the slot loads, its area shows the surface color, and the image fades in once it arrives; reserve its size with `width` and `height` or `aspect-ratio` so the area has a height. To also show a caption, use [UiFigure](./figure.md#uifigure).
 
 ### Accessibility
 
