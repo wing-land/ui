@@ -86,4 +86,26 @@ describe('UiModal', () => {
     await expect.element(page.getByRole('dialog', { name: 'Edit note' })).toBeVisible()
     await page.getByRole('button', { name: 'Done' }).click()
   })
+
+  it('places the actions slot before the close button in the header row', async () => {
+    const modal = shallowRef<{ open: () => void } | null>(null)
+    await render({
+      setup: () => () => [
+        h('button', { type: 'button', onClick: () => modal.value?.open() }, 'Open dialog'),
+        h(
+          UiModal,
+          { ref: modal, title: 'Photo' },
+          {
+            default: () => h('p', 'Body'),
+            actions: () => h('button', { type: 'button' }, 'Share'),
+          },
+        ),
+      ],
+    })
+    await page.getByRole('button', { name: 'Open dialog' }).click()
+    const buttons = page.getByRole('dialog').getByRole('button').elements()
+    expect(
+      buttons.map((button) => button.textContent || button.getAttribute('aria-label')),
+    ).toEqual(['Share', 'Close'])
+  })
 })

@@ -114,6 +114,7 @@ defineExpose({ open: show, close })
               <h2 v-if="title" :id="titleId" class="ui-modal__title">{{ title }}</h2>
             </slot>
           </div>
+          <div v-if="$slots.actions" class="ui-modal__actions"><slot name="actions" /></div>
           <UiButton
             v-if="dismissible"
             class="ui-modal__close"
@@ -203,6 +204,19 @@ defineExpose({ open: show, close })
   &__header {
     flex: 1;
     min-width: 0;
+  }
+
+  // Icon-only actions match the close button next to them.
+  &__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+
+    :deep(.ui-button--icon-only .ui-icon) {
+      width: 24px;
+      height: 24px;
+    }
   }
 
   &__title {

@@ -17,6 +17,7 @@ api:
       close: 'Emitted when the dialog closes.'
     slots:
       header: 'Content placed where the heading goes. Use it instead of `title`.'
+      actions: 'Buttons placed next to the close button, such as copying a link. Icon-only buttons match the close button size.'
       default: 'Body.'
       footer: 'Actions placed at the bottom right.'
     exposed:
