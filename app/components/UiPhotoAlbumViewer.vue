@@ -107,6 +107,7 @@ defineExpose({ open })
     ref="modal"
     class="ui-photo-album-viewer"
     :label="activeAlbum ? `${activeAlbum.title} ${text.albumSuffix}` : text.album"
+    :description="activeAlbum?.description"
     size="large"
     @open="onModalOpen"
     @close="onModalClose"

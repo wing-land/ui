@@ -83,6 +83,8 @@ export interface UiPhoto {
 
 export interface UiPhotoAlbum {
   title: string
+  /** Shown under the header of the viewer and announced as the dialog's description. */
+  description?: string
   href?: string
   photos: readonly UiPhoto[]
 }

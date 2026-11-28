@@ -48,6 +48,16 @@ describe('UiPhotoAlbumViewer', () => {
     await expect.element(page.getByText('1 / 2')).toBeVisible()
   })
 
+  it('shows the album description and uses it as the dialog description', async () => {
+    await render({
+      setup: () => harness({ ...album, description: 'Photos from a weekend trip.' }),
+    })
+    await page.getByRole('button', { name: 'Open album' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Trip album' })
+    await expect.element(dialog).toHaveAccessibleDescription('Photos from a weekend trip.')
+    await expect.element(dialog.getByText('Photos from a weekend trip.')).toBeVisible()
+  })
+
   it('copies the album link from the header and announces it', async () => {
     let copied = ''
     Object.defineProperty(navigator, 'clipboard', {

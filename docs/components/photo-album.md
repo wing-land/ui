@@ -72,11 +72,11 @@ Browses a photo album one photo at a time in a modal. The previous and next butt
 
 ### Usage
 
-Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo. When the album has `href`, a button next to the close button copies its full URL. Each photo fades in once it loads, and the photos before and after the current one are downloaded in advance.
+Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo. When the album has `description`, it is shown above the photo. When the album has `href`, a button next to the close button copies its full URL. Each photo fades in once it loads, and the photos before and after the current one are downloaded in advance.
 
 ### Accessibility
 
-Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`. The previous and next buttons stay in place and are disabled at the first and last photo. Copying the link is announced with a status message.
+Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. The album description is announced as the dialog's description. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`. The previous and next buttons stay in place and are disabled at the first and last photo. Copying the link is announced with a status message.
 
 ### API
 
