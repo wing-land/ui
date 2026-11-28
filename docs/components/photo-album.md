@@ -60,7 +60,7 @@ The whole card is a single button or link. By default its accessible name comes 
 
 ## UiPhotoAlbumViewer
 
-Browses a photo album one photo at a time in a modal. The previous and next buttons, or the Left and Right arrow keys, move between photos.
+Browses a photo album one photo at a time in a modal. The previous and next buttons beside the photo, or the Left and Right arrow keys, move between photos. On screens 650px wide or narrower, the buttons sit in a row below the photo.
 
 <DocsDemo name="UiPhotoAlbumViewer" />
 
@@ -70,11 +70,11 @@ Browses a photo album one photo at a time in a modal. The previous and next butt
 
 ### Usage
 
-Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo.
+Place the component on the page and open it by passing an album to `open()`. Pass `photoIndex` to start from that photo. When the album has `href`, a button next to the close button copies its full URL.
 
 ### Accessibility
 
-Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`.
+Opens in a [UiModal](./dialog.md#uimodal) and returns focus to the element that opened it when closed. Moving between photos announces the position, such as "3 / 10", and the caption with `aria-live`. The previous and next buttons stay in place and are disabled at the first and last photo. Copying the link is announced with a status message.
 
 ### API
 

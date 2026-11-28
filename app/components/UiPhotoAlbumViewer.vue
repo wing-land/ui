@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, shallowRef } from 'vue'
 import { useClipboard } from '../lib/clipboard'
 import { useUiConfig } from '../lib/config'
 import type { UiPhotoAlbum as Album } from '../lib/types'
+import UiButton from './UiButton.vue'
 import UiModal from './UiModal.vue'
+import UiVisuallyHidden from './UiVisuallyHidden.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -33,7 +35,7 @@ const text = computed(() => {
     next: props.nextLabel ?? common.next,
   }
 })
-const { status: copyState, copy, reset: resetCopy } = useClipboard({ resetAfter: 0 })
+const { status: copyState, copy, reset: resetCopy } = useClipboard()
 const copyStatus = computed(() =>
   copyState.value === 'copied'
     ? ui.value.messages.clipboard.linkCopied
@@ -109,43 +111,47 @@ defineExpose({ open })
         >
       </div>
     </template>
+    <template v-if="activeAlbum?.href" #actions>
+      <UiButton
+        variant="ghost"
+        :icon="copyState === 'copied' ? 'check' : 'link'"
+        :label="ui.messages.clipboard.copyLink"
+        @click="copyLink"
+      />
+      <UiVisuallyHidden role="status">{{ copyStatus }}</UiVisuallyHidden>
+    </template>
     <div v-if="modalOpen && activeAlbum && activePhoto" class="viewer">
       <figure>
-        <div class="viewer-image-wrap">
-          <img
-            :key="activePhoto.src"
-            :src="activePhoto.src"
-            :alt="activePhoto.alt"
-            decoding="async"
-          />
+        <div class="viewer-stage">
+          <div class="viewer-image-wrap">
+            <img
+              :key="activePhoto.src"
+              :src="activePhoto.src"
+              :alt="activePhoto.alt"
+              decoding="async"
+            />
+          </div>
+          <div class="viewer-nav">
+            <UiButton
+              class="viewer-nav-button"
+              icon="arrow-left"
+              :label="`${text.previous} ${text.photo}`"
+              :disabled="activePhotoIndex === 0"
+              @click="movePhoto(-1)"
+            />
+            <UiButton
+              class="viewer-nav-button"
+              icon="arrow-right"
+              :label="`${text.next} ${text.photo}`"
+              :disabled="activePhotoIndex === activeAlbum.photos.length - 1"
+              @click="movePhoto(1)"
+            />
+          </div>
         </div>
         <figcaption v-if="activePhoto.caption" aria-live="polite">
           {{ activePhoto.caption }}
         </figcaption>
       </figure>
-      <div class="viewer-controls">
-        <button
-          type="button"
-          :disabled="activePhotoIndex === 0"
-          :aria-label="`${text.previous} ${text.photo}`"
-          @click="movePhoto(-1)"
-        >
-          <span aria-hidden="true">←</span><span>{{ text.previous }}</span>
-        </button>
-        <button
-          type="button"
-          :disabled="activePhotoIndex === activeAlbum.photos.length - 1"
-          :aria-label="`${text.next} ${text.photo}`"
-          @click="movePhoto(1)"
-        >
-          <span>{{ text.next }}</span
-          ><span aria-hidden="true">→</span>
-        </button>
-      </div>
-      <button v-if="activeAlbum.href" type="button" class="viewer-copy-link" @click="copyLink">
-        {{ ui.messages.clipboard.copyLink }}
-      </button>
-      <span v-if="copyStatus" class="viewer-copy-status" role="status">{{ copyStatus }}</span>
     </div>
   </UiModal>
 </template>
@@ -179,28 +185,39 @@ defineExpose({ open })
 .viewer figure {
   margin: 0;
 }
+.viewer-stage {
+  position: relative;
+}
 .viewer-image-wrap {
   display: grid;
   place-items: center;
-  min-height: min(60dvh, 650px);
+  min-height: min(70dvh, 760px);
   background: var(--color-surface);
 
   img {
     display: block;
     max-width: 100%;
-    max-height: min(60dvh, 650px);
+    max-height: min(70dvh, 760px);
     width: auto;
     height: auto;
     object-fit: contain;
-
-    @media (max-width: 650px) {
-      max-height: min(55dvh, 500px);
-    }
   }
-
-  @media (max-width: 650px) {
-    min-height: 0;
-  }
+}
+// Over the image on wide screens; a row under it on narrow ones so thumbs can reach.
+.viewer-nav {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: var(--space-3);
+  pointer-events: none;
+}
+.viewer-nav-button {
+  border-color: var(--color-line);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  pointer-events: auto;
 }
 .viewer figcaption {
   min-height: 28px;
@@ -209,57 +226,19 @@ defineExpose({ open })
   font-size: 14px;
   line-height: 1.5;
 }
-.viewer-controls {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 8px;
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 4px 10px;
-    border: 0;
-    border-radius: var(--radius-control);
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
+@media (max-width: 650px) {
+  .viewer-image-wrap {
+    min-height: 0;
 
-    &:hover:not(:disabled) {
-      background: var(--color-surface);
-      color: var(--color-accent);
-    }
-
-    &:disabled {
-      color: var(--color-muted);
-      opacity: 0.5;
-      cursor: default;
+    img {
+      max-height: min(60dvh, 560px);
     }
   }
-}
-.viewer-copy-link {
-  display: table;
-  margin: 8px 0 0 auto;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
 
-  &:hover {
-    color: var(--color-accent);
+  .viewer-nav {
+    position: static;
+    padding: var(--space-2) 0 0;
   }
-}
-.viewer-copy-status {
-  display: block;
-  color: var(--color-muted);
-  font-size: 13px;
-  text-align: right;
 }
 </style>

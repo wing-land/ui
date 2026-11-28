@@ -18,6 +18,17 @@ const themeIcons = (['monitor', 'sun', 'moon'] as const).map((name) => ({
   paths: uiIcons[name].paths,
   selected: name === 'sun',
 }))
+const weekdays = [0, 1, 2, 3, 4, 5, 6].map((col) => ({ x: 36 + col * 24 }))
+const calendarDays = [0, 1, 2, 3].flatMap((row) =>
+  weekdays.map((day, col) => ({ x: day.x, y: 28 + row * 20, today: row === 1 && col === 3 })),
+)
+const calendarEvents = [
+  { x: 60, y: 28, tone: 'm' },
+  { x: 108, y: 48, tone: 'a' },
+  { x: 156, y: 48, tone: 'm' },
+  { x: 84, y: 68, tone: 'm' },
+  { x: 132, y: 88, tone: 'm' },
+]
 </script>
 
 <template>
@@ -553,6 +564,94 @@ const themeIcons = (['monitor', 'sun', 'moon'] as const).map((name) => ({
       <path class="st-oa thin" d="M111 86 l2 2 l4 -4" />
       <rect class="tx" x="126" y="79" width="60" height="5" rx="2.5" />
       <rect class="b" x="126" y="90" width="76" height="4" rx="2" />
+    </template>
+
+    <template v-else-if="slug === 'calendar'">
+      <rect class="p" x="36" y="12" width="168" height="96" rx="4" />
+      <path
+        class="s"
+        d="M36 28 H204 M36 48 H204 M36 68 H204 M36 88 H204 M60 28 V108 M84 28 V108 M108 28 V108 M132 28 V108 M156 28 V108 M180 28 V108"
+      />
+      <rect
+        v-for="day in weekdays"
+        :key="day.x"
+        class="m"
+        :x="day.x + 7"
+        y="18"
+        width="10"
+        height="4"
+        rx="2"
+      />
+      <template v-for="(day, index) in calendarDays" :key="index">
+        <rect
+          v-if="day.today"
+          class="a"
+          :x="day.x + 2"
+          :y="day.y + 2"
+          width="12"
+          height="7"
+          rx="3.5"
+        />
+        <rect
+          :class="day.today ? 'oa' : 'b'"
+          :x="day.x + 5"
+          :y="day.y + 4"
+          width="6"
+          height="3"
+          rx="1.5"
+        />
+      </template>
+      <rect
+        v-for="event in calendarEvents"
+        :key="`${event.x}-${event.y}`"
+        :class="event.tone"
+        :x="event.x + 3"
+        :y="event.y + 12"
+        width="18"
+        height="4"
+        rx="2"
+      />
+    </template>
+
+    <template v-else-if="slug === 'command-palette'">
+      <rect class="b" x="20" y="16" width="120" height="6" rx="3" />
+      <rect class="b" x="20" y="30" width="160" height="6" rx="3" />
+      <rect class="b" x="20" y="44" width="140" height="6" rx="3" />
+      <rect class="scrim" x="0" y="0" width="240" height="120" />
+      <rect class="sh" x="54" y="13" width="136" height="98" rx="6" />
+      <rect class="p" x="52" y="10" width="136" height="98" rx="6" />
+      <circle class="st thin" cx="65" cy="24" r="5" />
+      <path class="st thin" d="M69 28 L72 31" />
+      <rect class="tx" x="80" y="21" width="44" height="6" rx="3" />
+      <path class="tx-stroke thin" d="M128 18 V30" />
+      <path class="s" d="M52 38 H188" />
+      <rect class="m" x="62" y="46" width="30" height="4" rx="2" />
+      <rect class="f2" x="56" y="55" width="128" height="16" rx="3" />
+      <circle class="m" cx="66" cy="63" r="3.5" />
+      <rect class="tx" x="76" y="60.5" width="60" height="5" rx="2.5" />
+      <rect class="p" x="166" y="57" width="12" height="12" rx="2" />
+      <text class="k small" x="172" y="66.5">N</text>
+      <circle class="m" cx="66" cy="81" r="3.5" />
+      <rect class="b" x="76" y="78.5" width="70" height="5" rx="2.5" />
+      <circle class="m" cx="66" cy="97" r="3.5" />
+      <rect class="b" x="76" y="94.5" width="52" height="5" rx="2.5" />
+    </template>
+
+    <template v-else-if="slug === 'suggest-menu'">
+      <rect class="p" x="28" y="14" width="184" height="44" rx="4" />
+      <rect class="b" x="38" y="24" width="110" height="5" rx="2.5" />
+      <rect class="b" x="38" y="38" width="38" height="5" rx="2.5" />
+      <rect class="a" x="82" y="38" width="22" height="5" rx="2.5" />
+      <path class="tx-stroke thin" d="M108 35 V46" />
+      <rect class="sh" x="84" y="53" width="96" height="58" rx="6" />
+      <rect class="p" x="82" y="50" width="96" height="58" rx="6" />
+      <rect class="f2" x="86" y="54" width="88" height="16" rx="3" />
+      <circle class="m" cx="96" cy="62" r="4" />
+      <rect class="tx" x="106" y="59.5" width="50" height="5" rx="2.5" />
+      <circle class="m" cx="96" cy="80" r="4" />
+      <rect class="b" x="106" y="77.5" width="56" height="5" rx="2.5" />
+      <circle class="m" cx="96" cy="96" r="4" />
+      <rect class="b" x="106" y="93.5" width="44" height="5" rx="2.5" />
     </template>
   </svg>
 </template>

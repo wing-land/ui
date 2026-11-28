@@ -28,9 +28,29 @@ export interface UiEntryListItem {
 
 export interface UiTimelineItem {
   date: UiDateInput
+  /** Text shown instead of the formatted date, such as a time of day. `date` stays in the `datetime` attribute. */
+  dateLabel?: string
   title: string
+  /** Makes the title a link. */
+  href?: string
   description?: string
   filled?: boolean
+  /** Defaults to the date and title. Set it when two events share both. */
+  key?: string
+}
+
+export interface UiCalendarEvent {
+  key: string
+  title: string
+  /** `YYYY-MM-DD` for an all-day event, `YYYY-MM-DDTHH:mm` for a timed one. */
+  start: string
+  /** Exclusive end in the same form as `start`. A timed event without an end lasts 30 minutes. */
+  end?: string
+  /** `deadline` marks a point in time, drawn as a dashed line in the week and day views. */
+  kind?: 'event' | 'deadline'
+  href?: string
+  /** Draws the event with the accent color, such as one happening now. */
+  highlighted?: boolean
 }
 
 export interface UiAccountItem {
@@ -117,6 +137,42 @@ export type UiMenuItem =
       /** Shortcut shown on the right, such as "Ctrl+D". It does not bind the key. */
       shortcut?: string
       onSelect?: (event: Event) => void
+    }
+  | { type: 'separator' }
+  | { type: 'label'; label: string }
+
+export type UiSuggestItem =
+  | {
+      type?: 'item'
+      /** Passed to the `select` event and used as the `active` value. */
+      value: string
+      label: string
+      /** Secondary text on the right, such as an update date or a username. */
+      meta?: string
+      icon?: UiIconName
+      /** Shows an avatar instead of an icon. */
+      avatar?: { name: string; src?: string }
+      tone?: 'neutral' | 'muted'
+    }
+  | { type: 'separator' }
+  | { type: 'label'; label: string }
+
+export type UiCommandItem =
+  | {
+      type?: 'item'
+      /** Passed to the `select` event. */
+      value: string
+      label: string
+      /** Makes the item a link. Enter follows it as a click would. */
+      href?: string
+      /** Secondary text on the right, such as an update date. */
+      meta?: string
+      icon?: UiIconName
+      /** Shows an avatar instead of an icon. */
+      avatar?: { name: string; src?: string }
+      /** Key shown at the end, such as `N`. The palette does not bind it; the app does. */
+      shortcut?: string
+      tone?: 'neutral' | 'muted'
     }
   | { type: 'separator' }
   | { type: 'label'; label: string }

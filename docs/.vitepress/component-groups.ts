@@ -246,6 +246,12 @@ export const componentGroups: ComponentGroup[] = [
         description: 'Dated events in order',
         components: ['UiTimeline'],
       },
+      {
+        text: 'Calendar',
+        slug: 'calendar',
+        description: 'Events in a month, week, or day',
+        components: ['UiCalendar'],
+      },
     ],
   },
   {
@@ -309,6 +315,18 @@ export const componentGroups: ComponentGroup[] = [
         components: ['UiDropdownMenu'],
       },
       {
+        text: 'Command Palette',
+        slug: 'command-palette',
+        description: 'Dialog to jump to pages and run actions by typing',
+        components: ['UiCommandPalette'],
+      },
+      {
+        text: 'Suggest Menu',
+        slug: 'suggest-menu',
+        description: 'Suggestions that open at the caret while typing',
+        components: ['UiSuggestMenu'],
+      },
+      {
         text: 'Popover',
         slug: 'popover',
         description: 'Panel that floats next to its trigger',
@@ -342,8 +360,8 @@ export const componentGroups: ComponentGroup[] = [
       {
         text: 'Loading & Empty',
         slug: 'loading-empty',
-        description: 'Loading, empty, and error states',
-        components: ['UiListStatus', 'UiEmptyState', 'UiSpinner', 'UiSkeleton'],
+        description: 'Loading, progress, empty, and error states',
+        components: ['UiListStatus', 'UiEmptyState', 'UiSpinner', 'UiProgress', 'UiSkeleton'],
       },
       {
         text: 'Toaster',
