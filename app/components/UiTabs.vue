@@ -76,6 +76,8 @@ const value = computed(() => model.value ?? props.items[0]?.value)
   gap: var(--space-4);
   border-bottom: 1px solid var(--color-line);
   overflow-x: auto;
+  // Scrolling sideways also enables vertical scrolling; the triggers' -1px margin would make it scroll by 1px.
+  overflow-y: hidden;
   scrollbar-width: thin;
 
   .ui-tabs--vertical & {
