@@ -315,6 +315,12 @@ export const componentGroups: ComponentGroup[] = [
         components: ['UiDropdownMenu'],
       },
       {
+        text: 'Command Palette',
+        slug: 'command-palette',
+        description: 'Dialog to jump to pages and run actions by typing',
+        components: ['UiCommandPalette'],
+      },
+      {
         text: 'Suggest Menu',
         slug: 'suggest-menu',
         description: 'Suggestions that open at the caret while typing',

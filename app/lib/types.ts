@@ -157,6 +157,26 @@ export type UiSuggestItem =
   | { type: 'separator' }
   | { type: 'label'; label: string }
 
+export type UiCommandItem =
+  | {
+      type?: 'item'
+      /** Passed to the `select` event. */
+      value: string
+      label: string
+      /** Makes the item a link. Enter follows it as a click would. */
+      href?: string
+      /** Secondary text on the right, such as an update date. */
+      meta?: string
+      icon?: UiIconName
+      /** Shows an avatar instead of an icon. */
+      avatar?: { name: string; src?: string }
+      /** Key shown at the end, such as `N`. The palette does not bind it; the app does. */
+      shortcut?: string
+      tone?: 'neutral' | 'muted'
+    }
+  | { type: 'separator' }
+  | { type: 'label'; label: string }
+
 export interface UiTabItem {
   value: string
   label: string
