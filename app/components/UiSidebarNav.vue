@@ -2,6 +2,7 @@
 import { useUiConfig, type UiLinkComponent } from '../lib/config'
 import { currentValue, type UiNavMatch } from '../lib/navigation'
 import type { UiNavGroup } from '../lib/types'
+import UiIcon from './UiIcon.vue'
 
 withDefaults(
   defineProps<{
@@ -26,7 +27,7 @@ const ui = useUiConfig()
             :is="linkComponent ?? ui.linkComponent"
             :href="item.href"
             :aria-current="currentValue(item.href, currentHref, match)"
-            >{{ item.label }}</component
+            ><UiIcon v-if="item.icon" :name="item.icon" class="icon" />{{ item.label }}</component
           >
         </li>
       </ul>
@@ -58,7 +59,9 @@ ul {
   list-style: none;
 }
 a {
-  display: block;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
   min-height: 32px;
   padding: 5px 10px;
   color: var(--color-muted);
@@ -79,5 +82,10 @@ a {
     background: var(--color-surface);
     font-weight: 600;
   }
+}
+// Line up with the first line of a label that wraps.
+.icon {
+  flex: none;
+  margin-top: calc((1lh - 1em) / 2);
 }
 </style>

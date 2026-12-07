@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import UiSidebarNav from '../../app/components/UiSidebarNav.vue'
 import UiSiteHeader from '../../app/components/UiSiteHeader.vue'
 import { currentValue } from '../../app/lib/navigation'
 
@@ -62,5 +63,29 @@ describe('UiSiteHeader', () => {
     await page.viewport(1280, 800)
     await expect.element(menuElement).not.toBeVisible()
     await expect.element(nav).toBeVisible()
+  })
+})
+
+describe('UiSidebarNav', () => {
+  it('draws item icons as decoration and keeps the label as the link name', async () => {
+    const screen = await render(UiSidebarNav, {
+      props: {
+        currentHref: '#tokens',
+        groups: [
+          {
+            label: 'Settings',
+            items: [
+              { href: '#profile', label: 'Profile', icon: 'user' },
+              { href: '#tokens', label: 'Access tokens', icon: 'key' },
+            ],
+          },
+        ],
+      },
+    })
+
+    const current = screen.getByRole('link', { name: 'Access tokens' })
+    await expect.element(current).toHaveAttribute('aria-current', 'page')
+    const icon = current.element().querySelector('svg')
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
   })
 })

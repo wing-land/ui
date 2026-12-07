@@ -15,8 +15,12 @@ import { UiSidebarNav } from '@wing-land/ui'
           ],
         },
         {
-          label: 'Reference',
-          items: [{ href: '#design', label: 'Design and tokens' }],
+          label: 'Settings',
+          items: [
+            { href: '#profile', label: 'Profile', icon: 'user' },
+            { href: '#tokens', label: 'Access tokens', icon: 'key' },
+            { href: '#members', label: 'Members', icon: 'users' },
+          ],
         },
       ]"
     />

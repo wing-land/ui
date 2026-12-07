@@ -6,9 +6,14 @@ export interface UiNavItem {
   label: string
 }
 
+export interface UiSidebarNavItem extends UiNavItem {
+  /** Shown before the label. Decorative, so the label alone names the link. */
+  icon?: UiIconName
+}
+
 export interface UiNavGroup {
   label: string
-  items: readonly UiNavItem[]
+  items: readonly UiSidebarNavItem[]
 }
 
 export interface UiFooterLink extends UiNavItem {
