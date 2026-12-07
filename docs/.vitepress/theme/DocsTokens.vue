@@ -45,6 +45,7 @@ const others: { group: string; rows: [string[], string][] }[] = [
     rows: [
       [['width-prose'], 'Maximum line length of body text'],
       [['width-site'], 'Maximum page width'],
+      [['width-wide'], 'Maximum width of pages with side-by-side working areas'],
       [['gutter'], 'Space between the screen edge and the content. Changes with the screen width'],
       [
         [

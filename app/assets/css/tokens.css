@@ -29,6 +29,7 @@
   --line-height-body: 1.8;
   --width-prose: 40em;
   --width-site: 1120px;
+  --width-wide: 1600px;
   --gutter: clamp(20px, 4vw, 64px);
   --space-1: 4px;
   --space-2: 8px;
