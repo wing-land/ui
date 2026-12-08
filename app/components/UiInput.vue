@@ -20,8 +20,11 @@ const props = withDefaults(
       | 'date'
       | 'datetime-local'
       | 'time'
-    /** `sm` is 32px for toolbars and other dense groups. `title` matches a page heading. */
-    size?: 'md' | 'sm' | 'title'
+    /**
+     * `sm` is 32px for toolbars and other dense groups. `title` matches a page heading.
+     * `lg` is a large rounded box for the main search at the top of a page.
+     */
+    size?: 'md' | 'sm' | 'title' | 'lg'
     /** `plain` hides the box until the input is hovered or focused, for editing text in place. */
     variant?: 'boxed' | 'plain'
     icon?: UiIconName
@@ -74,6 +77,7 @@ defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.sel
         'is-disabled': control.disabled.value,
         'is-dense': size === 'sm',
         'is-title': size === 'title',
+        'is-large': size === 'lg',
         'is-plain': variant === 'plain',
       }"
     >
@@ -134,6 +138,33 @@ defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.sel
     padding-inline: var(--space-2);
     font-size: clamp(26px, 3vw, 32px);
     font-weight: 600;
+  }
+
+  &.is-large {
+    min-height: 56px;
+    padding-inline: var(--space-5) 6px;
+    border-radius: 999px;
+    font-size: 18px;
+
+    .ui-input__icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    // A button in the trailing slot follows the rounded box.
+    :slotted(.ui-button) {
+      border-radius: 999px;
+    }
+
+    @media (max-width: 600px) {
+      min-height: 48px;
+      padding-inline: var(--space-4) var(--space-1);
+      font-size: var(--font-size-body);
+
+      :slotted(.ui-button) {
+        min-height: 40px;
+      }
+    }
   }
 }
 .ui-input__control {

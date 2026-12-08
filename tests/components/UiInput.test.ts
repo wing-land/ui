@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import { h } from 'vue'
+import UiButton from '../../app/components/UiButton.vue'
 import UiInput from '../../app/components/UiInput.vue'
 import { expectAccessible } from './helpers'
 
@@ -32,5 +34,22 @@ describe('UiInput plain title', () => {
     const screen = await render(UiInput, { attrs: { 'aria-label': 'Name' } })
     const box = screen.container.querySelector<HTMLElement>('.ui-input__box')!
     expect(getComputedStyle(box).borderTopColor).not.toBe('rgba(0, 0, 0, 0)')
+  })
+})
+
+describe('UiInput large', () => {
+  it('draws a tall rounded box and rounds a trailing button to match', async () => {
+    const screen = await render(UiInput, {
+      props: { size: 'lg', icon: 'search' },
+      attrs: { 'aria-label': 'Search' },
+      slots: { trailing: () => h(UiButton, null, () => 'Go') },
+    })
+    const box = screen.container.querySelector<HTMLElement>('.ui-input__box')!
+    const button = screen.container.querySelector<HTMLElement>('.ui-button')!
+
+    expect(parseFloat(getComputedStyle(box).minHeight)).toBeGreaterThanOrEqual(48)
+    expect(parseFloat(getComputedStyle(box).borderTopLeftRadius)).toBeGreaterThan(20)
+    expect(parseFloat(getComputedStyle(button).borderTopLeftRadius)).toBeGreaterThan(16)
+    await expectAccessible(screen.container)
   })
 })

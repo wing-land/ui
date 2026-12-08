@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { UiField, UiInput } from '@wing-land/ui'
+import { UiButton, UiField, UiInput } from '@wing-land/ui'
 const title = shallowRef('Weekly notes')
 const pageTitle = shallowRef('Room ownership')
 const expires = shallowRef('')
 const filter = shallowRef('')
+const query = shallowRef('')
 </script>
 <template>
   <div class="demo">
@@ -18,6 +19,16 @@ const filter = shallowRef('')
     <UiField label="Disabled" disabled>
       <UiInput model-value="Cannot be changed" />
     </UiField>
+    <UiInput
+      v-model="query"
+      size="lg"
+      type="search"
+      icon="search"
+      aria-label="Search notes"
+      placeholder="Search notes"
+    >
+      <template #trailing><UiButton variant="solid">Search</UiButton></template>
+    </UiInput>
     <UiInput v-model="filter" size="sm" icon="search" aria-label="Filter" placeholder="Filter" />
   </div>
 </template>
