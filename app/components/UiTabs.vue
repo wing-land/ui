@@ -113,6 +113,11 @@ const value = computed(() => model.value ?? props.items[0]?.value)
   gap: var(--space-3);
   margin-inline-start: auto;
   padding-bottom: var(--space-2);
+
+  // On a phone the controls take a row of their own under the tabs.
+  @media (max-width: 600px) {
+    flex: 1 1 100%;
+  }
 }
 .ui-tabs__trigger {
   display: inline-flex;
