@@ -2,8 +2,11 @@
 import {
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuItemIndicator,
   DropdownMenuLabel,
   DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -12,16 +15,24 @@ import { useUiConfig, type UiLinkComponent } from '../lib/config'
 import type { UiMenuItem } from '../lib/types'
 import UiIcon from './UiIcon.vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     items: readonly UiMenuItem[]
+    /** Makes the items one choice, with a check on the item whose value matches. Links are not part of it. */
+    selected?: string
     /** Accessible name of the menu. Defaults to the trigger's name. */
     label?: string
     side?: 'top' | 'right' | 'bottom' | 'left'
     align?: 'start' | 'center' | 'end'
     linkComponent?: UiLinkComponent
   }>(),
-  { label: undefined, side: 'bottom', align: 'start', linkComponent: undefined },
+  {
+    selected: undefined,
+    label: undefined,
+    side: 'bottom',
+    align: 'start',
+    linkComponent: undefined,
+  },
 )
 const emit = defineEmits<{ select: [value: string] }>()
 defineSlots<{ trigger?: () => unknown }>()
@@ -46,37 +57,59 @@ function onSelect(item: Extract<UiMenuItem, { label: string; type?: 'item' }>, e
         :collision-padding="8"
         :aria-label="label"
       >
-        <template v-for="(item, index) in items" :key="index">
-          <DropdownMenuSeparator
-            v-if="item.type === 'separator'"
-            class="ui-dropdown-menu__separator"
-          />
-          <DropdownMenuLabel v-else-if="item.type === 'label'" class="ui-dropdown-menu__label">{{
-            item.label
-          }}</DropdownMenuLabel>
-          <DropdownMenuItem
-            v-else
-            class="ui-dropdown-menu__item"
-            :class="{ 'is-danger': item.tone === 'danger' }"
-            :disabled="item.disabled"
-            :as-child="Boolean(item.href)"
-            @select="onSelect(item, $event)"
-          >
-            <component :is="linkComponent ?? ui.linkComponent" v-if="item.href" :href="item.href"
-              ><UiIcon v-if="item.icon" :name="item.icon" /><span class="ui-dropdown-menu__text">{{
-                item.label
-              }}</span></component
+        <component
+          :is="props.selected === undefined ? 'div' : DropdownMenuRadioGroup"
+          class="ui-dropdown-menu__items"
+          v-bind="props.selected === undefined ? {} : { modelValue: props.selected }"
+        >
+          <template v-for="(item, index) in items" :key="index">
+            <DropdownMenuSeparator
+              v-if="item.type === 'separator'"
+              class="ui-dropdown-menu__separator"
+            />
+            <DropdownMenuLabel v-else-if="item.type === 'label'" class="ui-dropdown-menu__label">{{
+              item.label
+            }}</DropdownMenuLabel>
+            <DropdownMenuRadioItem
+              v-else-if="props.selected !== undefined && !item.href"
+              class="ui-dropdown-menu__item"
+              :class="{ 'is-danger': item.tone === 'danger' }"
+              :value="item.value ?? item.label"
+              :disabled="item.disabled"
+              @select="onSelect(item, $event)"
             >
-            <template v-else
-              ><UiIcon v-if="item.icon" :name="item.icon" /><span class="ui-dropdown-menu__text">{{
+              <UiIcon v-if="item.icon" :name="item.icon" /><span class="ui-dropdown-menu__text">{{
                 item.label
               }}</span
-              ><kbd v-if="item.shortcut" class="ui-dropdown-menu__shortcut">{{
-                item.shortcut
-              }}</kbd></template
+              ><DropdownMenuItemIndicator class="ui-dropdown-menu__check"
+                ><UiIcon name="check"
+              /></DropdownMenuItemIndicator>
+            </DropdownMenuRadioItem>
+            <DropdownMenuItem
+              v-else
+              class="ui-dropdown-menu__item"
+              :class="{ 'is-danger': item.tone === 'danger' }"
+              :disabled="item.disabled"
+              :as-child="Boolean(item.href)"
+              @select="onSelect(item, $event)"
             >
-          </DropdownMenuItem>
-        </template>
+              <component :is="linkComponent ?? ui.linkComponent" v-if="item.href" :href="item.href"
+                ><UiIcon v-if="item.icon" :name="item.icon" /><span
+                  class="ui-dropdown-menu__text"
+                  >{{ item.label }}</span
+                ></component
+              >
+              <template v-else
+                ><UiIcon v-if="item.icon" :name="item.icon" /><span
+                  class="ui-dropdown-menu__text"
+                  >{{ item.label }}</span
+                ><kbd v-if="item.shortcut" class="ui-dropdown-menu__shortcut">{{
+                  item.shortcut
+                }}</kbd></template
+              >
+            </DropdownMenuItem>
+          </template>
+        </component>
       </DropdownMenuContent>
     </DropdownMenuPortal>
   </DropdownMenuRoot>
@@ -104,6 +137,13 @@ function onSelect(item: Extract<UiMenuItem, { label: string; type?: 'item' }>, e
 }
 .ui-dropdown-menu__text {
   flex: 1;
+}
+.ui-dropdown-menu__items {
+  display: contents;
+}
+.ui-dropdown-menu__check {
+  display: inline-flex;
+  color: var(--color-accent);
 }
 .ui-dropdown-menu__shortcut {
   color: var(--color-muted);

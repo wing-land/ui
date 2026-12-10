@@ -60,6 +60,32 @@ describe('UiDropdownMenu', () => {
   })
 })
 
+describe('UiDropdownMenu with a selected value', () => {
+  it('checks the selected item and reports a new choice', async () => {
+    const screen = await render(UiDropdownMenu, {
+      props: {
+        selected: 'medium',
+        items: [
+          { label: 'Low', value: 'low' },
+          { label: 'Medium', value: 'medium' },
+          { label: 'High', value: 'high' },
+        ],
+      },
+      slots: { trigger: () => h(UiButton, null, () => 'Thinking') },
+    })
+    await screen.getByRole('button', { name: 'Thinking' }).click()
+    const items = page.getByRole('menuitemradio')
+    await expect.element(items.first()).toBeVisible()
+    expect(items.elements().map((item) => item.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ])
+    await page.getByRole('menuitemradio', { name: 'High' }).click()
+    await vi.waitFor(() => expect(screen.emitted('select')).toEqual([['high']]))
+  })
+})
+
 describe('UiTooltip', () => {
   it('describes its trigger when focused', async () => {
     const screen = await render(UiTooltip, {
