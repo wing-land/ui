@@ -8,8 +8,10 @@ withDefaults(
     orientation?: 'horizontal' | 'vertical'
     /** Moves focus from the last control back to the first with the arrow keys. */
     loop?: boolean
+    /** `plain` drops the frame, for a toolbar inside another frame, such as a pane header. */
+    variant?: 'bordered' | 'plain'
   }>(),
-  { orientation: 'horizontal', loop: true },
+  { orientation: 'horizontal', loop: true, variant: 'bordered' },
 )
 defineSlots<{ default?: () => unknown }>()
 </script>
@@ -17,7 +19,7 @@ defineSlots<{ default?: () => unknown }>()
 <template>
   <ToolbarRoot
     class="ui-toolbar"
-    :class="`ui-toolbar--${orientation}`"
+    :class="[`ui-toolbar--${orientation}`, { 'ui-toolbar--plain': variant === 'plain' }]"
     :aria-label="label"
     :orientation="orientation"
     :loop="loop"
@@ -43,6 +45,11 @@ defineSlots<{ default?: () => unknown }>()
   &--vertical {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  &--plain {
+    padding: 0;
+    border: 0;
   }
 }
 </style>

@@ -28,7 +28,7 @@ function onToggle() {
   <details
     ref="details"
     class="ui-disclosure"
-:class="[
+    :class="[
       `ui-disclosure--${variant}`,
       { 'ui-disclosure--sm': size === 'sm', 'ui-disclosure--muted': tone === 'muted' },
     ]"

@@ -4,11 +4,14 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import UiAccountList from '../../app/components/UiAccountList.vue'
 import UiButton from '../../app/components/UiButton.vue'
+import UiCard from '../../app/components/UiCard.vue'
 import UiCodeBlock from '../../app/components/UiCodeBlock.vue'
 import UiDisclosure from '../../app/components/UiDisclosure.vue'
 import UiNote from '../../app/components/UiNote.vue'
 import UiPagination from '../../app/components/UiPagination.vue'
 import UiTableScroll from '../../app/components/UiTableScroll.vue'
+import UiContainer from '../../app/components/UiContainer.vue'
+import UiToolbar from '../../app/components/UiToolbar.vue'
 
 const px = (value: string) => parseFloat(value)
 
@@ -96,4 +99,22 @@ test('code block copy button is an icon with a stable name', async () => {
   const button = screen.getByRole('button', { name: 'Copy' }).element()
   expect(button.textContent!.trim()).toBe('')
   expect(button.querySelector('svg')).not.toBeNull()
+})
+
+test('toolbar, container, and card have variants for panes', async () => {
+  await page.viewport(1280, 800)
+  const screen = await render(() => [
+    h(UiToolbar, { label: 'Pane actions', variant: 'plain' }, () =>
+      h('button', { type: 'button' }, 'Split'),
+    ),
+    h(UiContainer, { size: 'prose' }, () => 'Text'),
+    h(UiCard, { surface: 'field', padding: 'compact' }, () => 'Card'),
+  ])
+  const toolbar = screen.getByRole('toolbar', { name: 'Pane actions' }).element()
+  expect(getComputedStyle(toolbar).borderTopStyle).toBe('none')
+  const container = screen.container.querySelector<HTMLElement>('.ui-container')!
+  expect(container.getBoundingClientRect().width).toBeCloseTo(640, 0)
+  const card = screen.container.querySelector<HTMLElement>('.ui-card')!
+  expect(getComputedStyle(card).paddingTop).toBe('12px')
+  expect(getComputedStyle(card).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
 })

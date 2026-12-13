@@ -5,6 +5,7 @@ api:
       label: 'Accessible name of the toolbar.'
       orientation: 'Layout direction.'
       loop: 'Arrow keys wrap from the last button to the first and back.'
+      variant: '`plain` drops the frame, for a toolbar inside another frame, such as a pane header or a message box.'
     slots:
       default: 'UiToolbarButton and UiToolbarSeparator.'
   UiToolbarButton:
@@ -37,7 +38,7 @@ A toolbar that groups related actions, such as the formatting buttons of an edit
 
 ### Usage
 
-Put [UiToolbarButton](#uitoolbarbutton) and [UiToolbarSeparator](#uitoolbarseparator) inside. For a vertical toolbar, set `orientation="vertical"`.
+Put [UiToolbarButton](#uitoolbarbutton) and [UiToolbarSeparator](#uitoolbarseparator) inside. For a vertical toolbar, set `orientation="vertical"`. Inside something that already has a frame, such as a pane header or a chat composer, set `variant="plain"`.
 
 ### Accessibility
 

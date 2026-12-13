@@ -10,8 +10,18 @@ const props = withDefaults(
     button?: boolean
     target?: string
     linkComponent?: UiLinkComponent
+    /** Background. `canvas` and `field` lift the card off a tinted area, such as a pane or a chat. */
+    surface?: 'transparent' | 'canvas' | 'field'
+    /** `compact` uses tighter padding, for cards inside a narrow pane or a chat message. */
+    padding?: 'default' | 'compact'
   }>(),
-  { href: undefined, target: undefined, linkComponent: undefined },
+  {
+    href: undefined,
+    target: undefined,
+    linkComponent: undefined,
+    surface: 'transparent',
+    padding: 'default',
+  },
 )
 defineSlots<{
   default?: () => unknown
@@ -28,7 +38,12 @@ const tag = computed(() =>
   <component
     :is="tag"
     class="ui-card"
-    :class="{ 'ui-card--interactive': href || button, 'ui-card--media': $slots.media }"
+    :class="{
+      'ui-card--interactive': href || button,
+      'ui-card--media': $slots.media,
+      [`ui-card--${surface}`]: surface !== 'transparent',
+      'ui-card--compact': padding === 'compact',
+    }"
     :href="href"
     :target="href ? target : undefined"
     :type="!href && button ? 'button' : undefined"
@@ -60,6 +75,21 @@ const tag = computed(() =>
   font: inherit;
   text-align: inherit;
   text-decoration: none;
+}
+.ui-card--canvas {
+  background: var(--color-canvas);
+}
+.ui-card--field {
+  background: var(--color-field);
+}
+.ui-card--compact {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+
+  .ui-card__body {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
 }
 .ui-card--media {
   gap: 0;
