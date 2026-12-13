@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useSlots, watch } from 'vue'
 import { useUiConfig } from '../lib/config'
 import UiAppHeader from './UiAppHeader.vue'
 import UiDrawer from './UiDrawer.vue'
@@ -11,6 +11,10 @@ withDefaults(
     menuLabel?: string
     skipLabel?: string
     mainId?: string
+    /** Leaves out the header, for apps whose sidebar carries the brand and the main actions. */
+    headerless?: boolean
+    /** Removes the padding of the main column, for content that fills it, such as panes. */
+    flush?: boolean
   }>(),
   {
     sidebarLabel: undefined,
@@ -18,16 +22,31 @@ withDefaults(
     menuLabel: undefined,
     skipLabel: undefined,
     mainId: 'main',
+    headerless: false,
+    flush: false,
   },
 )
+type SidebarSlotProps = { rail: boolean }
 defineSlots<{
   header?: (props: { toggleAside: () => void; asideCollapsed: boolean }) => unknown
-  sidebar?: () => unknown
-  default?: () => unknown
+  sidebar?: (props: SidebarSlotProps) => unknown
+  'sidebar-header'?: (props: SidebarSlotProps) => unknown
+  'sidebar-footer'?: (props: SidebarSlotProps) => unknown
+  default?: (props: { sidebarCollapsed: boolean; openSidebar: () => void }) => unknown
   aside?: () => unknown
 }>()
 const sidebarOpen = defineModel<boolean>('sidebarOpen', { default: false })
 const asideOpen = defineModel<boolean>('asideOpen', { default: false })
+/** How the sidebar shows as a column on wide screens. On narrow screens it is always a drawer. */
+const sidebarMode = defineModel<'expanded' | 'rail' | 'hidden'>('sidebarMode', {
+  default: 'expanded',
+})
+const slots = useSlots()
+const hasSidebar = computed(() =>
+  Boolean(slots.sidebar || slots['sidebar-header'] || slots['sidebar-footer']),
+)
+const sidebarColumn = computed(() => hasSidebar.value && sidebarMode.value !== 'hidden')
+const rail = computed(() => sidebarMode.value === 'rail')
 
 const ui = useUiConfig()
 // The shell's own width decides the layout, so it also works inside a smaller frame.
@@ -56,35 +75,53 @@ watch(asideCollapsed, (collapsed) => {
 function toggleAside() {
   asideOpen.value = !asideOpen.value
 }
+function openSidebar() {
+  sidebarOpen.value = true
+}
 </script>
 
 <template>
   <div
     ref="root"
     class="ui-app-shell"
-    :class="{ 'has-sidebar': $slots.sidebar, 'has-aside': $slots.aside }"
+    :class="{
+      'has-sidebar': sidebarColumn,
+      'has-aside': $slots.aside,
+      'is-headerless': headerless,
+      'is-rail': rail,
+      'is-flush': flush,
+    }"
   >
     <a class="ui-app-shell__skip" :href="`#${mainId}`">{{
       skipLabel ?? ui.messages.navigation.skipToContent
     }}</a>
     <UiAppHeader
+      v-if="!headerless"
       class="ui-app-shell__header"
-      :menu="sidebarCollapsed && Boolean($slots.sidebar)"
+      :menu="sidebarCollapsed && hasSidebar"
       :menu-label="menuLabel"
-      @menu="sidebarOpen = true"
+      @menu="openSidebar"
     >
       <slot name="header" v-bind="{ toggleAside, asideCollapsed }" />
     </UiAppHeader>
     <div class="ui-app-shell__body">
       <div
-        v-if="$slots.sidebar && !sidebarCollapsed"
+        v-if="sidebarColumn && !sidebarCollapsed"
         class="ui-app-shell__sidebar"
         role="region"
         :aria-label="sidebarLabel ?? ui.messages.navigation.sidebar"
       >
-        <slot name="sidebar" />
+        <div v-if="$slots['sidebar-header']" class="ui-app-shell__sidebar-header">
+          <slot name="sidebar-header" :rail="rail" />
+        </div>
+        <div class="ui-app-shell__sidebar-scroll"><slot name="sidebar" :rail="rail" /></div>
+        <div v-if="$slots['sidebar-footer']" class="ui-app-shell__sidebar-footer">
+          <slot name="sidebar-footer" :rail="rail" />
+        </div>
       </div>
-      <main :id="mainId" class="ui-app-shell__main" tabindex="0"><slot /></main>
+      <main :id="mainId" class="ui-app-shell__main" tabindex="0">
+        <slot v-bind="{ sidebarCollapsed: sidebarCollapsed && hasSidebar, openSidebar }" />
+      </main>
       <aside
         v-if="$slots.aside && !asideCollapsed"
         class="ui-app-shell__aside"
@@ -95,12 +132,18 @@ function toggleAside() {
       </aside>
     </div>
     <UiDrawer
-      v-if="$slots.sidebar && sidebarCollapsed"
+      v-if="hasSidebar && sidebarCollapsed"
       v-model:open="sidebarOpen"
       side="start"
       :label="sidebarLabel ?? ui.messages.navigation.sidebar"
     >
-      <slot name="sidebar" />
+      <template v-if="$slots['sidebar-header']" #header>
+        <slot name="sidebar-header" :rail="false" />
+      </template>
+      <slot name="sidebar" :rail="false" />
+      <template v-if="$slots['sidebar-footer']" #footer>
+        <slot name="sidebar-footer" :rail="false" />
+      </template>
     </UiDrawer>
     <UiDrawer
       v-if="$slots.aside && asideCollapsed"
@@ -119,11 +162,21 @@ function toggleAside() {
 @include component-base.base;
 
 .ui-app-shell {
+  --_sidebar-width: var(--width-sidebar);
+
   container: ui-app-shell / inline-size;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   height: 100dvh;
+
+  &.is-headerless {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  &.is-rail {
+    --_sidebar-width: var(--width-sidebar-rail);
+  }
 }
 .ui-app-shell__skip {
   position: fixed;
@@ -144,7 +197,7 @@ function toggleAside() {
   min-height: 0;
 
   .has-sidebar & {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: var(--_sidebar-width) minmax(0, 1fr);
   }
 
   .has-aside & {
@@ -152,7 +205,7 @@ function toggleAside() {
   }
 
   .has-sidebar.has-aside & {
-    grid-template-columns: 240px minmax(0, 1fr) 280px;
+    grid-template-columns: var(--_sidebar-width) minmax(0, 1fr) 280px;
   }
 }
 .ui-app-shell__sidebar,
@@ -162,11 +215,35 @@ function toggleAside() {
   overflow-y: auto;
 }
 .ui-app-shell__sidebar {
-  padding-block: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-inline-end: 1px solid var(--color-line);
+  background: var(--color-sidebar);
+}
+// Only the middle of the sidebar scrolls, so its header and footer stay in place.
+.ui-app-shell__sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: var(--space-4);
+}
+.ui-app-shell__sidebar-header,
+.ui-app-shell__sidebar-footer {
+  flex: none;
+}
+.ui-app-shell__sidebar-header + .ui-app-shell__sidebar-scroll {
+  padding-top: 0;
+}
+.ui-app-shell__sidebar-footer {
+  border-top: 1px solid var(--color-line);
 }
 .ui-app-shell__main {
   padding: var(--space-6);
+
+  .is-flush & {
+    padding: 0;
+  }
 }
 // Scrolling columns take focus so that keyboard users can scroll them.
 .ui-app-shell__main,
@@ -187,7 +264,7 @@ function toggleAside() {
   }
 
   .has-sidebar .ui-app-shell__body {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: var(--_sidebar-width) minmax(0, 1fr);
   }
 
   .ui-app-shell__aside {
@@ -205,6 +282,10 @@ function toggleAside() {
 
   .ui-app-shell__main {
     padding: var(--space-4);
+  }
+
+  .is-flush .ui-app-shell__main {
+    padding: 0;
   }
 }
 </style>

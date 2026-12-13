@@ -228,4 +228,65 @@ describe('UiAppShell', () => {
     await expect.element(drawer).toBeVisible()
     await expect.element(drawer.getByRole('link', { name: 'Notes' })).toBeVisible()
   })
+
+  it('leaves out the header and keeps the sidebar header and footer in place', async () => {
+    await page.viewport(1280, 800)
+    const screen = await render(UiAppShell, {
+      props: { headerless: true, flush: true },
+      slots: {
+        'sidebar-header': () => h('strong', 'Brand'),
+        sidebar: () => h('div', { style: 'height: 2000px' }, h('a', { href: '/notes' }, 'Notes')),
+        'sidebar-footer': () => h('span', 'Account'),
+        default: () => h('h1', 'Inbox'),
+      },
+    })
+    expect(screen.container.querySelector('header')).toBeNull()
+    await expect.element(screen.getByText('Account')).toBeInViewport()
+    const main = screen.getByRole('main').element() as HTMLElement
+    expect(getComputedStyle(main).paddingTop).toBe('0px')
+    await expectAccessible(screen.container)
+  })
+
+  it('folds the sidebar into a rail and hides it', async () => {
+    await page.viewport(1280, 800)
+    let rail: boolean | undefined
+    const screen = await render(UiAppShell, {
+      props: { sidebarMode: 'rail' },
+      slots: {
+        ...slots,
+        sidebar: (props: { rail: boolean }) => {
+          rail = props.rail
+          return h('a', { href: '/notes' }, 'Notes')
+        },
+      },
+    })
+    const sidebar = screen.getByRole('region', { name: 'Sidebar navigation' })
+    await expect.element(sidebar).toBeVisible()
+    expect(rail).toBe(true)
+    expect(sidebar.element().getBoundingClientRect().width).toBe(56)
+    await screen.rerender({ sidebarMode: 'hidden' })
+    await expect.element(sidebar).not.toBeInTheDocument()
+  })
+
+  it('opens the drawer from the default slot when headerless on narrow screens', async () => {
+    await page.viewport(600, 800)
+    const screen = await render(UiAppShell, {
+      props: { headerless: true },
+      slots: {
+        sidebar: () => h('a', { href: '/notes' }, 'Notes'),
+        default: ({
+          sidebarCollapsed,
+          openSidebar,
+        }: {
+          sidebarCollapsed: boolean
+          openSidebar: () => void
+        }) =>
+          sidebarCollapsed
+            ? h('button', { type: 'button', onClick: openSidebar }, 'Open menu')
+            : null,
+      },
+    })
+    await screen.getByRole('button', { name: 'Open menu' }).click()
+    await expect.element(page.getByRole('dialog', { name: 'Sidebar navigation' })).toBeVisible()
+  })
 })
