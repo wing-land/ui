@@ -4,10 +4,16 @@ api:
     props:
       text: 'Hint text.'
       side: 'Side of the trigger to open on. Opens on the other side when there is no room.'
-      delay: 'Time in milliseconds between hover and showing the tooltip. It shows right away on focus.'
+      delay: 'Time in milliseconds between hover and showing the tooltip. It shows right away on focus. Defaults to the delay of the surrounding UiTooltipProvider, or 400.'
       disabled: 'Prevents the tooltip from showing.'
     slots:
       default: 'The trigger. Place one focusable element, such as a button or link.'
+  UiTooltipProvider:
+    props:
+      delay: 'Time in milliseconds between hover and showing a tooltip inside.'
+      skipDelay: 'Within this many milliseconds of one tooltip closing, the next one opens without waiting.'
+    slots:
+      default: 'Content with tooltips.'
 ---
 
 # Tooltip
@@ -33,3 +39,15 @@ The hint is linked to the trigger with `aria-describedby` and read as the trigge
 ### API
 
 <DocsApi name="UiTooltip" />
+
+## UiTooltipProvider
+
+Lets the tooltips inside share one wait. After one tooltip shows, moving to the next trigger opens its tooltip at once, so a row of icon buttons, such as an icon rail or a toolbar, can be scanned quickly.
+
+### Usage
+
+[UiConfigProvider](./config-provider.md) already includes one, so tooltips inside it share the wait. With `createUi()` and no UiConfigProvider, wrap the app, or just the rail or toolbar, in `UiTooltipProvider`. A UiTooltip outside any provider keeps working with its own wait.
+
+### API
+
+<DocsApi name="UiTooltipProvider" />

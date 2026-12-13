@@ -342,7 +342,7 @@ export const componentGroups: ComponentGroup[] = [
         text: 'Tooltip',
         slug: 'tooltip',
         description: 'Hint shown on hover and focus',
-        components: ['UiTooltip'],
+        components: ['UiTooltip', 'UiTooltipProvider'],
       },
     ],
   },

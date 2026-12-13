@@ -74,6 +74,7 @@ export { default as UiToolbar } from './app/components/UiToolbar.vue'
 export { default as UiToolbarButton } from './app/components/UiToolbarButton.vue'
 export { default as UiToolbarSeparator } from './app/components/UiToolbarSeparator.vue'
 export { default as UiTooltip } from './app/components/UiTooltip.vue'
+export { default as UiTooltipProvider } from './app/components/UiTooltipProvider.vue'
 export { default as UiVisuallyHidden } from './app/components/UiVisuallyHidden.vue'
 
 export { createUi, isExternalHref, provideUiConfig, useUiConfig } from './app/lib/config'

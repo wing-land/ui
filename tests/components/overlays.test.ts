@@ -13,6 +13,7 @@ import UiToaster from '../../app/components/UiToaster.vue'
 import UiToolbar from '../../app/components/UiToolbar.vue'
 import UiToolbarButton from '../../app/components/UiToolbarButton.vue'
 import UiTooltip from '../../app/components/UiTooltip.vue'
+import UiTooltipProvider from '../../app/components/UiTooltipProvider.vue'
 import { useToast } from '../../app/lib/toast'
 import { expectAccessible } from './helpers'
 
@@ -96,6 +97,20 @@ describe('UiTooltip', () => {
     await userEvent.tab()
     expect(document.activeElement).toBe(trigger.element())
     await expect.element(page.getByRole('tooltip')).toHaveTextContent('Archive this note')
+  })
+
+  it('opens the next tooltip at once inside a shared provider', async () => {
+    const button = (label: string) =>
+      h(UiTooltip, { text: label, delay: 2000 }, () => h(UiButton, { icon: 'more', label }))
+    const screen = await render(() =>
+      h(UiTooltipProvider, { delay: 2000 }, () => [button('First'), button('Second')]),
+    )
+    await userEvent.tab()
+    await expect.element(page.getByRole('tooltip')).toHaveTextContent('First')
+    await userEvent.unhover(screen.getByRole('button', { name: 'First' }))
+    await userEvent.hover(screen.getByRole('button', { name: 'Second' }))
+    // The 2s delay is skipped because the first tooltip has just closed.
+    await expect.element(page.getByRole('tooltip'), { timeout: 1000 }).toHaveTextContent('Second')
   })
 })
 
