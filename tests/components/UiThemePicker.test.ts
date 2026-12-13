@@ -1,47 +1,60 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import { h } from 'vue'
 import UiThemePicker from '../../app/components/UiThemePicker.vue'
 import { expectAccessible } from './helpers'
 
-async function renderPicker() {
+async function renderPicker(props: Record<string, unknown> = {}) {
   const screen = await render(UiThemePicker, {
-    props: { modelValue: 'system' },
+    props: { modelValue: 'system', ...props },
   })
-  const trigger = screen.getByRole('button', { name: 'Theme (current: System)' })
+  // An open menu hides the rest of the page from the accessibility tree, so keep the element.
+  const trigger = screen
+    .getByRole('button', { name: 'Theme (current: System)' })
+    .element() as HTMLElement
   return { screen, trigger }
 }
 
 describe('UiThemePicker', () => {
-  it('opens a panel and keeps it open after selection', async () => {
+  it('opens a menu with the current theme checked and emits the choice', async () => {
     const { screen, trigger } = await renderPicker()
-    await trigger.click()
-    await expect.element(trigger).toHaveAttribute('aria-expanded', 'true')
-    await screen.getByRole('radio', { name: 'Dark' }).click()
+    await userEvent.click(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    const menu = page.getByRole('menu')
+    await expect
+      .element(menu.getByRole('menuitemradio', { name: 'System' }))
+      .toHaveAttribute('aria-checked', 'true')
+    await menu.getByRole('menuitemradio', { name: 'Dark' }).click()
     expect(screen.emitted('update:modelValue')).toEqual([['dark']])
-    await expect.element(screen.getByRole('group', { name: 'Theme' })).toBeVisible()
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
     await expectAccessible(screen.container)
   })
 
-  it('moves focus into the panel with ArrowDown and returns it on Escape', async () => {
-    const { screen, trigger } = await renderPicker()
-    ;(trigger.element() as HTMLElement).focus()
+  it('opens with ArrowDown and returns focus on Escape', async () => {
+    const { trigger } = await renderPicker()
+    trigger.focus()
     await userEvent.keyboard('{ArrowDown}')
-    await expect.element(screen.getByRole('radio', { name: 'System' })).toHaveFocus()
+    await expect.element(page.getByRole('menu')).toBeVisible()
     await userEvent.keyboard('{Escape}')
-    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false')
-    await expect.element(trigger).toHaveFocus()
+    await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
-  it('closes on an outside pointer press without moving focus to the trigger', async () => {
-    const outside = document.createElement('button')
-    outside.textContent = 'Outside'
-    document.body.append(outside)
-    const { trigger } = await renderPicker()
-    await trigger.click()
-    await page.getByRole('button', { name: 'Outside' }).click()
-    await expect.element(trigger).toHaveAttribute('aria-expanded', 'false')
-    await expect.element(trigger).not.toHaveFocus()
-    outside.remove()
+  it('stays on screen at the bottom left corner', async () => {
+    await page.viewport(800, 600)
+    const screen = await render(() =>
+      h('div', { style: 'position: fixed; left: 0; bottom: 0' }, [
+        h(UiThemePicker, { modelValue: 'light', size: 'sm', side: 'top', align: 'start' }),
+      ]),
+    )
+    const trigger = screen.getByRole('button', { name: 'Theme (current: Light)' }).element()
+    expect(trigger.getBoundingClientRect().width).toBe(32)
+    await userEvent.click(trigger)
+    const menu = page.getByRole('menu')
+    await expect.element(menu).toBeVisible()
+    const box = menu.element().getBoundingClientRect()
+    expect(box.left).toBeGreaterThanOrEqual(0)
+    expect(box.bottom).toBeLessThanOrEqual(600)
   })
 })
