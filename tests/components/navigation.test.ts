@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import UiSidebarNav from '../../app/components/UiSidebarNav.vue'
 import UiSiteHeader from '../../app/components/UiSiteHeader.vue'
 import { currentValue } from '../../app/lib/navigation'
+import { expectAccessible } from './helpers'
 
 describe('currentValue', () => {
   it('distinguishes the page from its section', () => {
@@ -87,5 +89,58 @@ describe('UiSidebarNav', () => {
     await expect.element(current).toHaveAttribute('aria-current', 'page')
     const icon = current.element().querySelector('svg')
     expect(icon?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  const history = [
+    { items: [{ id: 'home', label: 'Home', icon: 'home' as const }] },
+    {
+      label: 'Recent notes',
+      items: [
+        { id: 'n1', label: 'Release plan', icon: 'note' as const, meta: '2m' },
+        { id: 'n2', label: 'Weekly meeting', icon: 'note' as const },
+      ],
+    },
+  ]
+
+  it('renders items without href as buttons and reports the click', async () => {
+    const screen = await render(UiSidebarNav, {
+      props: { groups: history, currentId: 'n1' },
+      slots: {
+        'item-actions': ({ item }: { item: { label: string } }) =>
+          h('button', { type: 'button' }, `Open ${item.label} beside`),
+      },
+    })
+    const current = screen.getByRole('button', { name: /^Release plan/ })
+    await expect.element(current).toHaveAttribute('aria-current', 'true')
+    await expect.element(screen.getByRole('heading', { name: 'Recent notes' })).toBeVisible()
+    expect(screen.container.querySelectorAll('h2')).toHaveLength(1)
+
+    await screen.getByRole('button', { name: 'Weekly meeting', exact: true }).click()
+    const [[item, event]] = screen.emitted('select') as [[{ id: string }, MouseEvent]]
+    expect(item.id).toBe('n2')
+    expect(event).toBeInstanceOf(MouseEvent)
+
+    ;(current.element() as HTMLElement).focus()
+    await userEvent.tab()
+    await expect
+      .element(screen.getByRole('button', { name: 'Open Release plan beside' }))
+      .toHaveFocus()
+    await expectAccessible(screen.container)
+  })
+
+  it('keeps the labels as names when collapsed into an icon rail', async () => {
+    const screen = await render(UiSidebarNav, {
+      props: { groups: history, collapsed: true },
+      slots: { 'item-actions': () => h('button', { type: 'button' }, 'Beside') },
+    })
+    const home = screen.getByRole('button', { name: 'Home' })
+    expect(home.element().querySelector('.label')!.getBoundingClientRect().width).toBeLessThan(2)
+    await expect.element(screen.getByRole('heading', { name: 'Recent notes' })).toBeInTheDocument()
+    expect(screen.container.querySelector('.meta')).toBeNull()
+    expect(screen.container.querySelector('.actions')).toBeNull()
+    await userEvent.tab()
+    await expect.element(home).toHaveFocus()
+    await expect.element(page.getByRole('tooltip', { name: 'Home' })).toBeInTheDocument()
+    await expectAccessible(screen.container)
   })
 })

@@ -6,13 +6,21 @@ export interface UiNavItem {
   label: string
 }
 
-export interface UiSidebarNavItem extends UiNavItem {
+export interface UiSidebarNavItem {
+  /** Makes the item a link. Without it, the item is a button that only emits `select`. */
+  href?: string
+  label: string
+  /** Identifies a button item for `currentId` and the list key. Defaults to `href`, then `label`. */
+  id?: string
   /** Shown before the label. Decorative, so the label alone names the link. */
   icon?: UiIconName
+  /** Short secondary text at the end of the row, such as an update time. */
+  meta?: string
 }
 
 export interface UiNavGroup {
-  label: string
+  /** Heading of the group. Leave it out for a group of top-level items. */
+  label?: string
   items: readonly UiSidebarNavItem[]
 }
 
