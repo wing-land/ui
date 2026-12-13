@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import { h } from 'vue'
 import UiButton from '../../app/components/UiButton.vue'
@@ -51,5 +51,14 @@ describe('UiInput large', () => {
     expect(parseFloat(getComputedStyle(box).borderTopLeftRadius)).toBeGreaterThan(20)
     expect(parseFloat(getComputedStyle(button).borderTopLeftRadius)).toBeGreaterThan(16)
     await expectAccessible(screen.container)
+  })
+
+  it('shrinks by its own width, not the screen width', async () => {
+    await page.viewport(1280, 800)
+    const screen = await render(() =>
+      h('div', { style: 'width: 400px' }, [h(UiInput, { size: 'lg', 'aria-label': 'Search' })]),
+    )
+    const box = screen.container.querySelector<HTMLElement>('.ui-input__box')!
+    expect(getComputedStyle(box).minHeight).toBe('48px')
   })
 })

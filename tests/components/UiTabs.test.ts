@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
+import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import UiTabs from '../../app/components/UiTabs.vue'
 import { expectAccessible } from './helpers'
@@ -43,5 +44,23 @@ describe('UiTabs end slot', () => {
       slots: { end: () => 'Ignored', panel: () => 'Panel' },
     })
     expect(vertical.container.querySelector('.ui-tabs__end')).toBeNull()
+  })
+
+  it('moves the controls to a row of their own in a narrow frame', async () => {
+    await page.viewport(1280, 800)
+    const screen = await render(() =>
+      h('div', { style: 'width: 400px' }, [
+        h(
+          UiTabs,
+          { items, label: 'Notes' },
+          {
+            end: () => h('button', { type: 'button' }, 'Grid view'),
+            panel: () => 'List',
+          },
+        ),
+      ]),
+    )
+    const end = screen.container.querySelector<HTMLElement>('.ui-tabs__end')!
+    expect(getComputedStyle(end).flexBasis).toBe('100%')
   })
 })

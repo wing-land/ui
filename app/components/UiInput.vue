@@ -113,6 +113,10 @@ defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.sel
 
 @include component-base.base;
 
+// The large size follows its own width, so it also shrinks in a narrow pane on a wide screen.
+.ui-input--lg {
+  container: ui-input / inline-size;
+}
 .ui-input__box {
   @include control.box;
 
@@ -156,7 +160,7 @@ defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.sel
       border-radius: 999px;
     }
 
-    @media (max-width: 600px) {
+    @container ui-input (max-width: 560px) {
       min-height: 48px;
       padding-inline: var(--space-4) var(--space-1);
       font-size: var(--font-size-body);

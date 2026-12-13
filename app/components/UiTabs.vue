@@ -67,6 +67,9 @@ const value = computed(() => model.value ?? props.items[0]?.value)
 
 @include component-base.base;
 
+.ui-tabs--horizontal {
+  container: ui-tabs / inline-size;
+}
 .ui-tabs--vertical {
   display: flex;
   gap: var(--space-6);
@@ -114,8 +117,8 @@ const value = computed(() => model.value ?? props.items[0]?.value)
   margin-inline-start: auto;
   padding-bottom: var(--space-2);
 
-  // On a phone the controls take a row of their own under the tabs.
-  @media (max-width: 600px) {
+  // In a narrow frame, such as a phone or a pane, the controls take a row of their own under the tabs.
+  @container ui-tabs (max-width: 560px) {
     flex: 1 1 100%;
   }
 }

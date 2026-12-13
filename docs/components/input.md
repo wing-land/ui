@@ -77,7 +77,7 @@ Attributes such as `placeholder`, `autocomplete`, and `name` go to the `<input>`
 
 To edit a page title in place, use `variant="plain"` with `size="title"`. The title reads as a heading until it is hovered or focused, and then shows the usual box and focus ring. Give it an accessible name with `aria-label` or a visually hidden label, because no visible label sits next to it.
 
-For the one search box that leads a page, such as a home screen, use `size="lg"`. It is 56px tall and fully rounded, and a UiButton in the `trailing` slot is rounded to match. Use it at most once per page.
+For the one search box that leads a page, such as a home screen, use `size="lg"`. It is 56px tall and fully rounded, and a UiButton in the `trailing` slot is rounded to match. Use it at most once per page. When the box is 560px wide or narrower, such as on a phone or in a narrow pane, it becomes 48px tall.
 
 ### Accessibility
 
