@@ -7,8 +7,12 @@ withDefaults(
     summary?: string
     /** `bordered` frames each item, `divided` draws lines above and below, `plain` has no lines. */
     variant?: 'bordered' | 'divided' | 'plain'
+    /** `sm` is 32px tall with smaller text, for dense places such as chat steps or a sidebar. */
+    size?: 'md' | 'sm'
+    /** `muted` draws the summary in the secondary color and normal weight, for supporting details. */
+    tone?: 'default' | 'muted'
   }>(),
-  { summary: undefined, variant: 'bordered' },
+  { summary: undefined, variant: 'bordered', size: 'md', tone: 'default' },
 )
 defineSlots<{ default?: () => unknown; summary?: () => unknown }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -24,7 +28,10 @@ function onToggle() {
   <details
     ref="details"
     class="ui-disclosure"
-    :class="`ui-disclosure--${variant}`"
+:class="[
+      `ui-disclosure--${variant}`,
+      { 'ui-disclosure--sm': size === 'sm', 'ui-disclosure--muted': tone === 'muted' },
+    ]"
     :open="open"
     @toggle="onToggle"
   >
@@ -104,6 +111,29 @@ function onToggle() {
 
   > .ui-disclosure__summary {
     padding-inline: var(--space-1);
+  }
+}
+.ui-disclosure--sm {
+  font-size: var(--font-size-small);
+
+  > .ui-disclosure__summary {
+    min-height: var(--control-dense);
+  }
+
+  > .ui-disclosure__content {
+    padding-bottom: var(--space-2);
+  }
+
+  &.ui-disclosure--bordered > .ui-disclosure__content {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+.ui-disclosure--muted > .ui-disclosure__summary {
+  color: var(--color-muted);
+  font-weight: 400;
+
+  &:hover {
+    color: var(--color-text);
   }
 }
 </style>

@@ -57,6 +57,17 @@ describe('UiDisclosure', () => {
     await screen.getByText('Advanced').click()
     await vi.waitFor(() => expect(screen.emitted('update:open')).toEqual([[true]]))
   })
+
+  it('has a dense and quiet look for supporting details', async () => {
+    const screen = await render(UiDisclosure, {
+      props: { summary: '3 actions', variant: 'plain', size: 'sm', tone: 'muted' },
+      slots: { default: () => 'Read the note' },
+    })
+    const summary = screen.container.querySelector<HTMLElement>('summary')!
+    expect(getComputedStyle(summary).minHeight).toBe('32px')
+    expect(getComputedStyle(summary).fontWeight).toBe('400')
+    await expectAccessible(screen.container)
+  })
 })
 
 describe('UiAvatarGroup', () => {
