@@ -240,3 +240,25 @@ describe('UiCopyField', () => {
     expect(screen.emitted('copy')).toEqual([[true]])
   })
 })
+
+describe('UiTextarea plain and autoGrow', () => {
+  it('drops the box and grows with the text up to maxRows', async () => {
+    const screen = await render(UiTextarea, {
+      props: { 'aria-label': 'Message', variant: 'plain', autoGrow: true, rows: 1, maxRows: 4 },
+    })
+    const box = screen.container.querySelector<HTMLElement>('.ui-textarea__box')!
+    expect(getComputedStyle(box).borderTopColor).toBe('rgba(0, 0, 0, 0)')
+    const textarea = screen.getByRole('textbox', { name: 'Message' })
+    const element = textarea.element() as HTMLTextAreaElement
+    const lineHeight = parseFloat(getComputedStyle(element).lineHeight)
+    const start = element.getBoundingClientRect().height
+    expect(start).toBeLessThan(lineHeight * 1.5)
+    await textarea.fill('one\ntwo\nthree')
+    await expect
+      .poll(() => element.getBoundingClientRect().height)
+      .toBeGreaterThan(lineHeight * 2.5)
+    await textarea.fill('1\n2\n3\n4\n5\n6\n7\n8')
+    await expect.poll(() => element.getBoundingClientRect().height).toBeLessThan(lineHeight * 4.5)
+    await expectAccessible(screen.container)
+  })
+})

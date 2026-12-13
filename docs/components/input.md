@@ -29,6 +29,9 @@ api:
       invalid: 'Puts the input in the error state. Inside UiField, it is set automatically when there is an error.'
       maxlength: 'Maximum number of characters.'
       showCount: 'Shows the character count as "12 / 100". Requires `maxlength`.'
+      variant: '`plain` drops the box, for a textarea inside a box that the app draws, such as a chat composer.'
+      autoGrow: 'Grows with the text from `rows` lines up to `maxRows` lines, then scrolls.'
+      maxRows: 'Most lines shown with `autoGrow` before the textarea scrolls.'
       modelValue: 'Input value.'
     exposed:
       focus: 'Focuses the input.'
@@ -100,6 +103,8 @@ A multi-line text input. It shows 4 rows by default and can be resized verticall
 ### Usage
 
 Change the number of rows with `rows`. For fields with a character limit, use `maxlength` and `showCount` to show a count such as "12 / 100".
+
+For a message box that starts small and grows, such as a chat composer, set `autoGrow` with `rows="1"` and a `maxRows`. To place the textarea inside a box of your own, with buttons under the text, set `variant="plain"`. A plain textarea has no border, background, or focus ring, so show focus on your box with `:focus-within`, and show errors there too.
 
 ### Accessibility
 
