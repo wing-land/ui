@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useUiConfig } from '../lib/config'
 import type { UiToggleGroupItem } from '../lib/types'
+import UiIcon from './UiIcon.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -13,8 +14,10 @@ const props = withDefaults(
     allOption?: boolean | string
     /** `sm` is 32px tall with tighter padding, for narrow places such as sidebars. */
     size?: 'md' | 'sm'
+    /** `segmented` joins the buttons into one bar, for switching modes or views in a small space. */
+    variant?: 'pills' | 'segmented'
   }>(),
-  { allOption: false, size: 'md' },
+  { allOption: false, size: 'md', variant: 'pills' },
 )
 const selected = defineModel<string | null | readonly string[]>({ required: true })
 const ui = useUiConfig()
@@ -52,7 +55,10 @@ function clear() {
 <template>
   <div
     class="ui-toggle-group"
-    :class="{ 'ui-toggle-group--sm': size === 'sm' }"
+    :class="{
+      'ui-toggle-group--sm': size === 'sm',
+      'ui-toggle-group--segmented': variant === 'segmented',
+    }"
     role="group"
     :aria-label="label"
   >
@@ -74,7 +80,8 @@ function clear() {
       :disabled="option.disabled"
       @click="toggle(option.value)"
     >
-      {{ option.label
+      <UiIcon v-if="option.icon" :name="option.icon" class="ui-toggle-group__icon" />{{
+        option.label
       }}<span v-if="option.count !== undefined" class="ui-toggle-group__count">{{
         option.count
       }}</span>
@@ -128,6 +135,46 @@ function clear() {
     min-height: var(--control-dense);
     padding: 4px 12px;
   }
+}
+.ui-toggle-group--segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+
+  .ui-toggle-group__item {
+    min-height: 34px;
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 0;
+    white-space: nowrap;
+
+    & + .ui-toggle-group__item {
+      border-inline-start: 1px solid var(--color-line);
+    }
+
+    &[aria-pressed='true'] + .ui-toggle-group__item {
+      border-inline-start-color: var(--color-accent);
+    }
+
+    // The bar clips the outline, so the ring is drawn inside the button.
+    &:focus-visible {
+      outline-offset: calc(var(--focus-ring-width) * -1 - 2px);
+    }
+  }
+
+  &.ui-toggle-group--sm .ui-toggle-group__item {
+    min-height: 28px;
+    padding: 2px 12px;
+  }
+}
+.ui-toggle-group__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 .ui-toggle-group__count {
   font-variant-numeric: tabular-nums;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import UiTagFilter from '../../app/components/UiTagFilter.vue'
 import UiToggleGroup from '../../app/components/UiToggleGroup.vue'
+import { expectAccessible } from './helpers'
 
 describe('UiToggleGroup', () => {
   it('selects one value and clears it with the all option', async () => {
@@ -56,5 +57,35 @@ describe('UiToggleGroup', () => {
       .toHaveAttribute('aria-pressed', 'true')
     await screen.getByRole('button', { name: 'Vue' }).click()
     expect(screen.emitted('update:modelValue')).toEqual([['Vue']])
+  })
+})
+
+describe('UiToggleGroup segmented', () => {
+  it('joins the buttons in one bar and draws item icons as decoration', async () => {
+    const screen = await render(UiToggleGroup, {
+      props: {
+        label: 'View',
+        modelValue: 'month',
+        variant: 'segmented',
+        size: 'sm',
+        items: [
+          { value: 'month', label: 'Month', icon: 'calendar' },
+          { value: 'list', label: 'List', icon: 'list' },
+        ],
+      },
+    })
+    const group = screen.getByRole('group', { name: 'View' }).element() as HTMLElement
+    expect(getComputedStyle(group).borderTopStyle).toBe('solid')
+    const buttons = group.querySelectorAll('button')
+    expect(buttons[1]!.getBoundingClientRect().left).toBeCloseTo(
+      buttons[0]!.getBoundingClientRect().right,
+      0,
+    )
+    const month = screen.getByRole('button', { name: 'Month' })
+    await expect.element(month).toHaveAttribute('aria-pressed', 'true')
+    expect(month.element().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    await screen.getByRole('button', { name: 'List' }).click()
+    expect(screen.emitted('update:modelValue')).toEqual([['list']])
+    await expectAccessible(screen.container)
   })
 })

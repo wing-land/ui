@@ -113,6 +113,8 @@ export interface ThemeLabels {
 export interface UiToggleGroupItem {
   value: string
   label: string
+  /** Shown before the label. Decorative, so the label alone names the button. */
+  icon?: UiIconName
   count?: number
   disabled?: boolean
 }

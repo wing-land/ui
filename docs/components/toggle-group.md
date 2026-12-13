@@ -2,11 +2,12 @@
 api:
   UiToggleGroup:
     props:
-      items: 'Options. Strings or `{ value, label, count?, disabled? }`.'
+      items: 'Options. Strings or `{ value, label, icon?, count?, disabled? }`. `icon` is a [UiIcon](./icon.md) name shown before the label.'
       label: 'Accessible name of the group.'
       multiple: 'Allows multiple selection.'
       allOption: 'Adds a button at the start that clears the selection. Pass a string to set its text.'
       size: '`sm` is 32px tall with tighter padding. Use it in narrow places such as sidebars.'
+      variant: '`segmented` joins the buttons into one bar, for switching a mode or a view in a small space.'
       modelValue: 'Selected value. `string | null` for single selection, `string[]` for multiple selection.'
   UiTagFilter:
     props:
@@ -33,6 +34,8 @@ A group of buttons with a pressed state. Supports single and multiple selection,
 ### Usage
 
 By default only one button can be selected, and pressing a button selects it. With `multiple`, each press toggles that button. `allOption` adds an "All" button at the start that clears the selection. Pass `count` on an item to show a count after its label. In a narrow column, such as a sidebar, use `size="sm"` so the buttons fit on one line.
+
+To switch a mode or a view, such as "Ask / Edit" or "Month / Week / Day", use `variant="segmented"`. The buttons join into one bar that does not wrap, so keep to a few short labels. Give items an `icon` when it makes the choice quicker to spot; the label stays as the button's name.
 
 ### Accessibility
 
