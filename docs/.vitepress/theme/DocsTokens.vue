@@ -10,11 +10,13 @@ const colors = {
     ['canvas', 'Page background. Also the background of floating panels such as menus and dialogs'],
     ['field', 'Inside of inputs. A step brighter than the page so empty fields stand out'],
     ['surface', 'Hover backgrounds, table header rows, and lightly filled parts'],
+    ['sidebar', 'App sidebar background. A step darker than the page'],
     ['line', 'Borders and dividers'],
     ['muted', 'Secondary text, dates, and icons'],
     ['text', 'Body text. Also the tooltip background'],
     ['accent', 'Selected items, the focus outline, primary buttons, and hovered links'],
     ['on-accent', 'Text on areas filled with the accent color'],
+    ['accent-surface', 'Light accent background for the selected item and the active pane'],
   ],
   status: [
     ['info', 'Notices and extra information'],
@@ -46,6 +48,8 @@ const others: { group: string; rows: [string[], string][] }[] = [
       [['width-prose'], 'Maximum line length of body text'],
       [['width-site'], 'Maximum page width'],
       [['width-wide'], 'Maximum width of pages with side-by-side working areas'],
+      [['width-sidebar'], 'Width of the app sidebar in UiAppShell'],
+      [['width-sidebar-rail'], 'Width of the sidebar when it is folded into an icon rail'],
       [['gutter'], 'Space between the screen edge and the content. Changes with the screen width'],
       [
         [

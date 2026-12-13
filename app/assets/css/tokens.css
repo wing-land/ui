@@ -7,7 +7,10 @@
   --color-muted: #66666a;
   --color-line: #d5d5d3;
   --color-surface: #e9e9e6;
+  /* Sidebar background, a step darker than the page so the working area stands out. */
+  --color-sidebar: #eeedea;
   --color-accent: #843b51;
+  --color-accent-surface: #f3e6ea;
   --color-code-background: #f0ecee;
   --color-code-foreground: #3b353d;
   --color-code-comment: #70646f;
@@ -30,6 +33,8 @@
   --width-prose: 40em;
   --width-site: 1120px;
   --width-wide: 1600px;
+  --width-sidebar: 260px;
+  --width-sidebar-rail: 56px;
   --gutter: clamp(20px, 4vw, 64px);
   --space-1: 4px;
   --space-2: 8px;
@@ -63,7 +68,9 @@
   --color-muted: #a6a6ae;
   --color-line: #3e3e43;
   --color-surface: #2c2c30;
+  --color-sidebar: #141416;
   --color-accent: #d48ba2;
+  --color-accent-surface: #2e2026;
   --color-code-background: #242126;
   --color-code-foreground: #ddd7db;
   --color-code-comment: #a198a0;
