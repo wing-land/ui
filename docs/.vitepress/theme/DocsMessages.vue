@@ -10,6 +10,10 @@ const sampleArgs: Record<string, unknown[]> = {
   'form.characterCount': [12, 100],
   'pagination.page': [3],
   'avatarGroup.more': [3],
+  'calendar.more': [3],
+  'calendar.events': [2],
+  'paneGroup.resize': ['Notes', 'Chat'],
+  'paneGroup.close': ['Notes'],
 }
 
 function show(section: string, key: string, value: unknown) {

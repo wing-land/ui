@@ -68,6 +68,12 @@ export const componentGroups: ComponentGroup[] = [
         components: ['UiAppShell'],
       },
       {
+        text: 'Pane Group',
+        slug: 'pane-group',
+        description: 'Side-by-side working areas that resize and fold into one on narrow screens',
+        components: ['UiPaneGroup', 'UiPane'],
+      },
+      {
         text: 'Separator',
         slug: 'separator',
         description: 'Line that separates content',

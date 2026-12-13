@@ -109,6 +109,15 @@ export interface UiMessages {
     light: string
     dark: string
   }
+  paneGroup: {
+    /** Name of the pane group and of its pane switcher on narrow screens. */
+    panes: string
+    /** Name of the handle between two panes. */
+    resize: (before: string, after: string) => string
+    close: (title: string) => string
+    maximize: string
+    restore: string
+  }
 }
 
 export interface UiLocale {
@@ -192,6 +201,13 @@ export const en: UiLocale = {
       offline: 'Offline',
     },
     theme: { theme: 'Theme', current: 'current', system: 'System', light: 'Light', dark: 'Dark' },
+    paneGroup: {
+      panes: 'Open panes',
+      resize: (before, after) => `Resize ${before} and ${after}`,
+      close: (title) => `Close ${title}`,
+      maximize: 'Maximize',
+      restore: 'Restore layout',
+    },
   },
 }
 
@@ -274,6 +290,13 @@ export const ja: UiLocale = {
       system: '自動',
       light: 'ライト',
       dark: 'ダーク',
+    },
+    paneGroup: {
+      panes: '開いているペイン',
+      resize: (before, after) => `${before}と${after}の幅`,
+      close: (title) => `${title}を閉じる`,
+      maximize: '最大化',
+      restore: '元の配置に戻す',
     },
   },
 }
