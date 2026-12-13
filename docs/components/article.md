@@ -19,6 +19,11 @@ api:
       activeOffset: 'The last heading within this distance (px) from the top of the viewport is treated as the one being read. A heading with a larger `scroll-margin-top` uses that value instead, so a jump to it from the TOC marks it as current.'
       layout: '`auto` collapses below 1280px wide and sticks to the viewport above it. `inline` is always collapsible. `rail` is an always-open list whose placement is left to the parent.'
       density: '`compact` makes each row 32px. Use it in a side column.'
+      root: 'Element that holds the headings. Headings are looked up inside it, so several documents with the same heading ids can be open at once.'
+      scrollContainer: 'Element that scrolls the headings, for `trackActive`. Defaults to `root` or its nearest scrolling parent, or the window. `activeOffset` then counts from its top.'
+      preventHashNavigation: 'Scrolls to the heading inside `root` instead of following the `#id` link, so the URL and other documents on the page are left alone.'
+    events:
+      select: 'Emitted with the heading `id` and the click event when a link is clicked. Call `preventDefault()` on the event to handle the scroll yourself.'
   UiArticleEnding:
     props:
       older: 'Previous post. `{ href, title, publishedAt? }`. The date is not shown when omitted.'
@@ -73,6 +78,8 @@ A table of contents for the headings of a post. On wide screens it sticks to the
 ### Usage
 
 Pass each heading's `id` and text to `links`. To show subheadings too, put them in `children` and set `depth` to `3`. Besides the default `auto`, `layout` can be `inline`, which is always collapsible, or `rail`, which is always open.
+
+`auto` depends on the window width and sticks to the window, so inside a pane or an inspector, use `rail` or `inline`. When the document scrolls inside a pane instead of the window, pass the element that holds the headings as `root`. Headings are then looked up inside it, and `trackActive` follows the scrolling of `root` or its nearest scrolling parent; set `scrollContainer` when that guess is wrong. With several documents open whose headings share ids, also set `preventHashNavigation`, so a link scrolls its own pane instead of jumping to the first matching id on the page. `select` reports each click with its event, for example to open the heading in another pane on a modified click.
 
 ### Accessibility
 

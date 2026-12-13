@@ -58,6 +58,36 @@ describe('UiArticleToc', () => {
       .element(page.getByRole('link', { name: 'Usage' }))
       .toHaveAttribute('aria-current', 'true')
   })
+
+  it('follows a scrolling pane and finds headings only inside its root', async () => {
+    await page.viewport(1280, 800)
+    article = document.createElement('div')
+    const body =
+      '<h2 id="intro">Intro</h2><div style="height:1200px"></div><h2 id="usage">Usage</h2><div style="height:1200px"></div>'
+    article.innerHTML = `<div class="other">${body}</div><div class="pane" style="height:300px;overflow-y:auto">${body}</div>`
+    document.body.prepend(article)
+    const pane = article.querySelector<HTMLElement>('.pane')!
+    const screen = await render(UiArticleToc, {
+      props: { links, depth: 2, trackActive: true, root: pane, preventHashNavigation: true },
+    })
+    const usage = screen.getByRole('link', { name: 'Usage' })
+    usage.element().scrollIntoView()
+    const pageScroll = window.scrollY
+    await usage.click()
+    expect(location.hash).toBe('')
+    expect(pane.scrollTop).toBeGreaterThan(1000)
+    expect(window.scrollY).toBe(pageScroll)
+    const [[id, event]] = screen.emitted('select') as [[string, MouseEvent]]
+    expect(id).toBe('usage')
+    expect(event).toBeInstanceOf(MouseEvent)
+    await expect
+      .element(screen.getByRole('link', { name: 'Usage' }))
+      .toHaveAttribute('aria-current', 'true')
+    pane.scrollTop = 0
+    await expect
+      .element(screen.getByRole('link', { name: 'Intro' }))
+      .toHaveAttribute('aria-current', 'true')
+  })
 })
 
 describe('UiProfileIdentity', () => {

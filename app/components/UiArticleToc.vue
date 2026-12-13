@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useUiConfig } from '../lib/config'
 import type { TocLink } from '../lib/types'
 
@@ -23,6 +23,12 @@ const props = withDefaults(
     layout?: 'auto' | 'inline' | 'rail'
     /** `compact` uses 32px rows for side columns. */
     density?: 'default' | 'compact'
+    /** Element that holds the headings. Set it when several documents with the same ids are open. */
+    root?: HTMLElement | null
+    /** Element that scrolls the headings. Defaults to `root` or its nearest scrolling parent, or the window. */
+    scrollContainer?: HTMLElement | null
+    /** Scrolls to the heading inside `root` instead of following the `#id` link. */
+    preventHashNavigation?: boolean
   }>(),
   {
     depth: 2,
@@ -34,8 +40,12 @@ const props = withDefaults(
     activeOffset: 96,
     layout: 'auto',
     density: 'default',
+    root: undefined,
+    scrollContainer: undefined,
+    preventHashNavigation: false,
   },
 )
+const emit = defineEmits<{ select: [id: string, event: MouseEvent] }>()
 const ui = useUiConfig()
 const details = shallowRef<HTMLElement | null>(null)
 const activeId = shallowRef<string | null>(null)
@@ -46,17 +56,40 @@ const trackedIds = computed(() =>
   ]),
 )
 let frame = 0
+const mounted = shallowRef(false)
+
+function findHeading(id: string) {
+  if (!props.root) return document.getElementById(id)
+  return props.root.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
+}
+
+// The root itself counts, as it is often the scrolling body of a pane.
+function scrollParent(element: HTMLElement | null | undefined) {
+  for (let node = element ?? null; node && node !== document.body; node = node.parentElement) {
+    const overflow = getComputedStyle(node).overflowY
+    if (/(auto|scroll|overlay)/.test(overflow)) return node
+  }
+  return null
+}
+
+// `null` means the window.
+const scroller = computed(() => {
+  if (!mounted.value) return undefined
+  return props.scrollContainer ?? (props.root ? scrollParent(props.root) : null)
+})
 
 function updateActive() {
   frame = 0
+  // Offsets count from the top of the scrolling element, so a pane below a header works the same.
+  const top = scroller.value ? scroller.value.getBoundingClientRect().top : 0
   let current: string | null = null
   for (const id of trackedIds.value) {
-    const heading = document.getElementById(id)
+    const heading = findHeading(id)
     if (!heading) continue
     // A jump to `#id` stops the heading at its scroll-margin, which may sit below `activeOffset`.
     // The extra pixel absorbs sub-pixel scroll positions.
     const margin = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0
-    if (heading.getBoundingClientRect().top <= Math.max(props.activeOffset, margin) + 1)
+    if (heading.getBoundingClientRect().top - top <= Math.max(props.activeOffset, margin) + 1)
       current = id
   }
   activeId.value = current
@@ -72,16 +105,40 @@ onMounted(() => {
   if (details.value instanceof HTMLDetailsElement) {
     details.value.open = !window.matchMedia('(max-width: 600px)').matches
   }
+  mounted.value = true
   if (!props.trackActive) return
-  updateActive()
-  window.addEventListener('scroll', scheduleUpdate, { passive: true })
   window.addEventListener('resize', scheduleUpdate, { passive: true })
 })
+watch(
+  scroller,
+  (current, previous) => {
+    if (!props.trackActive || current === undefined) return
+    if (previous !== undefined) (previous ?? window).removeEventListener('scroll', scheduleUpdate)
+    ;(current ?? window).addEventListener('scroll', scheduleUpdate, { passive: true })
+    updateActive()
+  },
+  { flush: 'post' },
+)
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
-  window.removeEventListener('scroll', scheduleUpdate)
+  if (scroller.value !== undefined)
+    (scroller.value ?? window).removeEventListener('scroll', scheduleUpdate)
   window.removeEventListener('resize', scheduleUpdate)
 })
+
+function onLinkClick(id: string, event: MouseEvent) {
+  emit('select', id, event)
+  if (!props.preventHashNavigation || event.defaultPrevented) return
+  event.preventDefault()
+  const heading = findHeading(id)
+  const container = scroller.value
+  if (!heading) return
+  if (!container) return heading.scrollIntoView({ block: 'start' })
+  // Scroll only the pane; scrollIntoView would also move the page around it.
+  const margin = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0
+  const offset = heading.getBoundingClientRect().top - container.getBoundingClientRect().top
+  container.scrollTo({ top: container.scrollTop + offset - margin })
+}
 </script>
 
 <template>
@@ -103,13 +160,19 @@ onBeforeUnmount(() => {
     <nav :aria-label="navigationLabel ?? ui.messages.toc.navigation">
       <ul>
         <li v-for="(link, index) in links" :key="link.id">
-          <a :href="`#${link.id}`" :aria-current="activeId === link.id ? 'true' : undefined"
+          <a
+            :href="`#${link.id}`"
+            :aria-current="activeId === link.id ? 'true' : undefined"
+            @click="onLinkClick(link.id, $event)"
             ><span v-if="numbered" class="toc-number" aria-hidden="true">{{ index + 1 }}.</span
             ><span>{{ link.text }}</span></a
           >
           <ul v-if="depth === 3 && link.children?.length" class="toc-sublist">
             <li v-for="(child, childIndex) in link.children" :key="child.id">
-              <a :href="`#${child.id}`" :aria-current="activeId === child.id ? 'true' : undefined"
+              <a
+                :href="`#${child.id}`"
+                :aria-current="activeId === child.id ? 'true' : undefined"
+                @click="onLinkClick(child.id, $event)"
                 ><span v-if="numbered" class="toc-number" aria-hidden="true"
                   >{{ index + 1 }}.{{ childIndex + 1 }}.</span
                 ><span>{{ child.text }}</span></a
