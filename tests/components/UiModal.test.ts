@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref, shallowRef } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import UiDrawer from '../../app/components/UiDrawer.vue'
 import UiModal from '../../app/components/UiModal.vue'
 import { expectAccessible } from './helpers'
 
@@ -107,5 +108,60 @@ describe('UiModal', () => {
     expect(
       buttons.map((button) => button.textContent || button.getAttribute('aria-label')),
     ).toEqual(['Share', 'Close'])
+  })
+})
+
+describe('UiDrawer contained', () => {
+  it('opens inside its pane and leaves the rest of the page usable', async () => {
+    await page.viewport(1280, 800)
+    const open = ref(false)
+    const clicks = ref(0)
+    const screen = await render(
+      defineComponent(
+        () => () =>
+          h('div', { style: 'display: flex' }, [
+            h(
+              'section',
+              { style: 'position: relative; width: 600px; height: 400px; overflow: hidden' },
+              [
+                h('button', { type: 'button', onClick: () => (open.value = true) }, 'Inspector'),
+                h(
+                  UiDrawer,
+                  {
+                    open: open.value,
+                    'onUpdate:open': (value: boolean) => (open.value = value),
+                    side: 'end',
+                    label: 'Inspector',
+                    contained: true,
+                  },
+                  () => h('p', 'Backlinks'),
+                ),
+              ],
+            ),
+            h(
+              'button',
+              { type: 'button', onClick: () => clicks.value++ },
+              `Other pane ${clicks.value}`,
+            ),
+          ]),
+      ),
+    )
+    await screen.getByRole('button', { name: 'Inspector' }).click()
+    const drawer = screen.getByRole('dialog', { name: 'Inspector' })
+    await expect.element(drawer).toBeVisible()
+    const box = drawer.element().getBoundingClientRect()
+    const pane = screen.container.querySelector('section')!.getBoundingClientRect()
+    expect(box.right).toBeCloseTo(pane.right, 0)
+    expect(box.height).toBeCloseTo(pane.height, 0)
+    expect(document.body.style.overflow).not.toBe('hidden')
+
+    await screen.getByRole('button', { name: 'Other pane 0' }).click()
+    await expect.element(screen.getByRole('button', { name: 'Other pane 1' })).toBeVisible()
+    await expect.element(drawer).toBeVisible()
+
+    await screen.getByText('Backlinks').click()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(drawer).not.toBeInTheDocument()
+    await expectAccessible(screen.container)
   })
 })

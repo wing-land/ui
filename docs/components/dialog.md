@@ -11,6 +11,8 @@ api:
       closeLabel: 'Accessible name of the close button. Defaults to the locale text.'
       dismissible: 'When false, user actions do not close the dialog.'
       beforeClose: 'Called when the user tries to close the dialog. Return false to keep it open. `reason` is `escape`, `backdrop`, or `close-button`.'
+      contained: 'Renders in place over the nearest positioned parent instead of over the page. Implies `modal` false.'
+      modal: 'When false, opens without a backdrop or scroll lock, so the page behind stays usable.'
       open: 'Whether the dialog is open.'
     events:
       open: 'Emitted when the dialog opens.'
@@ -49,6 +51,8 @@ api:
       closeLabel: 'Accessible name of the close button. Defaults to the locale text.'
       dismissible: 'When false, user actions do not close the drawer.'
       beforeClose: 'Called when the user tries to close the drawer. Return false to keep it open.'
+      contained: 'Opens over the nearest positioned parent, such as a pane, instead of the page. Implies `modal` false.'
+      modal: 'When false, opens without a backdrop or scroll lock, so the page behind stays usable.'
       open: 'Whether the drawer is open.'
     events:
       open: 'Emitted when the drawer opens.'
@@ -80,7 +84,7 @@ A modal dialog shown on top of the page. While it is open, the rest of the page 
 
 ### Usage
 
-Open and close it with `v-model:open` or the exposed `open()` and `close()` methods. To ask whether unsaved input can be discarded, return false from `beforeClose` to keep it open. When `dismissible` is false, neither Escape, the backdrop, nor the close button closes it, and the close button is hidden.
+Open and close it with `v-model:open` or the exposed `open()` and `close()` methods. `contained` and `modal` work as on [UiDrawer](#uidrawer). To ask whether unsaved input can be discarded, return false from `beforeClose` to keep it open. When `dismissible` is false, neither Escape, the backdrop, nor the close button closes it, and the close button is hidden.
 
 ### Accessibility
 
@@ -138,9 +142,11 @@ A panel that opens from the left or right edge of the screen. Use it for navigat
 
 Choose the side with `side` and the width with `size`. Opening and closing, `beforeClose`, and `dismissible` work the same as UiModal.
 
+To open a side panel in one part of the screen, such as an inspector inside a pane, set `contained` and give the pane `position: relative`. The drawer then fills the pane's height at its side, and the other panes stay usable. Set `modal` to false for a panel over the whole page that does not block it. Either way, Escape and the close button still close it.
+
 ### Accessibility
 
-Uses the same native `<dialog>` element as [UiModal](#uimodal), and handles focus, background scrolling, and returning focus after closing the same way. `title` or `label` becomes its accessible name.
+Uses the same native `<dialog>` element as [UiModal](#uimodal), and handles focus, background scrolling, and returning focus after closing the same way. `title` or `label` becomes its accessible name. With `contained` or `modal` false, it opens with `show()` instead: focus moves into it, but people can move on to the rest of the page, and the page keeps scrolling.
 
 ### API
 

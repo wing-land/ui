@@ -21,6 +21,10 @@ const props = withDefaults(
     dismissible?: boolean
     /** Return false to keep the dialog open, for example to confirm discarding a draft. */
     beforeClose?: (reason: UiModalCloseReason) => boolean | Promise<boolean>
+    /** Renders in place over the nearest positioned parent, such as a pane, instead of the page. */
+    contained?: boolean
+    /** When false, the page behind stays usable: no backdrop, no scroll lock, focus may leave. */
+    modal?: boolean
   }>(),
   {
     label: undefined,
@@ -32,6 +36,8 @@ const props = withDefaults(
     closeLabel: undefined,
     dismissible: true,
     beforeClose: undefined,
+    contained: false,
+    modal: true,
   },
 )
 defineOptions({ inheritAttrs: false })
@@ -44,13 +50,19 @@ const descriptionId = useId()
 const dialog = shallowRef<HTMLDialogElement | null>(null)
 let returnFocusTo: HTMLElement | null = null
 let locked = false
+// A modal dialog goes to the top layer and covers the page, so a contained one is never modal.
+const isModal = () => props.modal && !props.contained
 
 function show() {
   if (!dialog.value || dialog.value.open) return
   returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  dialog.value.showModal()
-  lockScroll()
-  locked = true
+  if (isModal()) {
+    dialog.value.showModal()
+    lockScroll()
+    locked = true
+  } else {
+    dialog.value.show()
+  }
   open.value = true
   emit('open')
 }
@@ -69,6 +81,17 @@ async function requestClose(reason: UiModalCloseReason) {
 function onCancel(event: Event) {
   event.preventDefault()
   void requestClose('escape')
+}
+
+// Browsers send `cancel` only to modal dialogs, so a non-modal one listens for Escape itself.
+function onKeydown(event: KeyboardEvent) {
+  if (isModal() || event.key !== 'Escape' || event.defaultPrevented) return
+  event.preventDefault()
+  void requestClose('escape')
+}
+
+function onSelfClick() {
+  if (isModal()) void requestClose('backdrop')
 }
 
 function onClose() {
@@ -93,19 +116,24 @@ defineExpose({ open: show, close })
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="body" :disabled="contained">
     <dialog
       v-bind="$attrs"
       ref="dialog"
       class="ui-modal"
-      :class="[`ui-modal--${size}`, `ui-modal--${placement}`]"
+      :class="[
+        `ui-modal--${size}`,
+        `ui-modal--${placement}`,
+        { 'ui-modal--contained': contained, 'ui-modal--non-modal': !modal || contained },
+      ]"
       :role="role === 'alertdialog' ? 'alertdialog' : undefined"
       :aria-label="title ? undefined : label"
       :aria-labelledby="title ? titleId : undefined"
       :aria-describedby="description ? descriptionId : undefined"
       @cancel="onCancel"
       @close="onClose"
-      @click.self="requestClose('backdrop')"
+      @keydown="onKeydown"
+      @click.self="onSelfClick"
     >
       <div class="ui-modal__content">
         <div class="ui-modal__toolbar">
@@ -188,6 +216,52 @@ defineExpose({ open: show, close })
 
   &::backdrop {
     background: rgb(0 0 0 / 80%);
+  }
+
+  // Without the top layer, the panel sits above the page, or the pane, with a shadow instead of a backdrop.
+  &--non-modal {
+    position: fixed;
+    z-index: var(--z-popover);
+    box-shadow: var(--shadow-popover);
+
+    &.ui-modal--start,
+    &.ui-modal--end {
+      inset-block: 0;
+    }
+
+    &.ui-modal--start {
+      inset-inline: 0 auto;
+    }
+
+    &.ui-modal--end {
+      inset-inline: auto 0;
+    }
+  }
+
+  &--contained {
+    position: absolute;
+    max-height: calc(100% - 32px);
+
+    &.ui-modal--center {
+      width: min(640px, calc(100% - 32px));
+      inset: 0;
+      margin: auto;
+    }
+
+    &.ui-modal--start,
+    &.ui-modal--end {
+      width: min(360px, calc(100% - 48px));
+      height: 100%;
+      max-height: 100%;
+
+      &.ui-modal--small {
+        width: min(280px, calc(100% - 48px));
+      }
+
+      &.ui-modal--large {
+        width: min(480px, calc(100% - 48px));
+      }
+    }
   }
 
   &__content {
