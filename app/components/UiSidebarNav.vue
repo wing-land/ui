@@ -18,6 +18,8 @@ const props = withDefaults(
     collapsed?: boolean
     /** Keeps each label on one line and cuts it off with an ellipsis. */
     truncate?: boolean
+    /** `app` is for an app's main sidebar: plain text for items, an accent row for the current one, tighter spacing. */
+    variant?: 'default' | 'app'
   }>(),
   {
     currentHref: undefined,
@@ -27,6 +29,7 @@ const props = withDefaults(
     match: 'exact',
     collapsed: false,
     truncate: false,
+    variant: 'default',
   },
 )
 const emit = defineEmits<{ select: [item: UiSidebarNavItem, event: MouseEvent] }>()
@@ -44,7 +47,11 @@ function current(item: UiSidebarNavItem) {
 <template>
   <nav
     class="ui-sidebar-nav"
-    :class="{ 'is-collapsed': collapsed, 'is-truncated': truncate }"
+    :class="{
+      'is-collapsed': collapsed,
+      'is-truncated': truncate,
+      'ui-sidebar-nav--app': variant === 'app',
+    }"
     :aria-label="navigationLabel || ui.messages.navigation.sidebar"
   >
     <section
@@ -248,6 +255,44 @@ ul {
     width: 18px;
     height: 18px;
     margin-top: 0;
+  }
+}
+// Always on screen as the app's main navigation, so items read as plain text and the current row stands out.
+.ui-sidebar-nav--app {
+  h2 {
+    margin: 0 0 var(--space-1);
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .item {
+    color: var(--color-text);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-text);
+    }
+
+    &[aria-current] {
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+  }
+
+  // Keeps the accent under the actions, so hovering the current row shows no surface-coloured band.
+  .row:has([aria-current]),
+  .row:has([aria-current]) .actions {
+    background: var(--color-accent-surface);
+  }
+
+  &:not(.is-collapsed) {
+    .group + .group {
+      margin-top: var(--space-4);
+    }
+
+    .item {
+      min-height: 34px;
+    }
   }
 }
 </style>

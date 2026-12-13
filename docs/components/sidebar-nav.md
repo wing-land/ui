@@ -7,6 +7,7 @@ api:
       currentId: 'Marks the item with this `id` as current. Use it for button items.'
       collapsed: 'Icon rail: hides labels, headings, `meta`, and actions, and shows each label in a tooltip.'
       truncate: 'Keeps each label on one line and cuts it off with an ellipsis.'
+      variant: '`default` suits secondary navigation in docs and settings pages. `app` is for the main sidebar of an app: items in the text color, the current row on an accent background, and tighter spacing.'
       navigationLabel: 'Accessible name of the `<nav>`. Defaults to the locale text.'
       linkComponent: 'Component used for internal links. Defaults to `linkComponent` in the [config](../config.md).'
       match: 'With `prefix`, an item is also treated as current while a page under it is shown.'
@@ -35,6 +36,8 @@ Pass the current page as `currentHref`. To also mark an item as current on the p
 Give items an `icon` when a long list is easier to scan with one, as in settings. Use icons on every item of a group or on none, so the labels stay aligned.
 
 For an app sidebar that lists history, such as recent documents and conversations, leave out `href` to make items buttons, handle `select`, and mark the open one with `currentId`. `select` also fires for links, with the click event, so the app can open an item elsewhere on Shift-click or Command-click. Set `truncate` so long titles stay on one line, and put a secondary action, such as "open beside", in `item-actions`. The actions appear on hover and focus, and stay visible on touch screens.
+
+For the main sidebar of an app, such as the one in a `headerless` [UiAppShell](./shell.md), set `variant="app"`. The sidebar is always on screen there, so items use the text color instead of the secondary color, the current item's row gets `--color-accent-surface`, and groups and rows are closer together. Keep the default for navigation beside a docs or settings page.
 
 Set `collapsed` when the sidebar is folded into an icon rail, such as with `sidebarMode="rail"` in [UiAppShell](./shell.md). Every item then needs an `icon`.
 

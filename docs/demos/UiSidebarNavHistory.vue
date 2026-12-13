@@ -28,6 +28,7 @@ const groups: UiNavGroup[] = [
     <div class="sidebar" :class="{ rail: collapsed }">
       <UiSidebarNav
         navigation-label="Workspace"
+        variant="app"
         :groups="groups"
         :current-id="current"
         :collapsed="collapsed"

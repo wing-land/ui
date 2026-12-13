@@ -128,6 +128,43 @@ describe('UiSidebarNav', () => {
     await expectAccessible(screen.container)
   })
 
+  it('reads as an app sidebar with variant="app" and keeps its behavior', async () => {
+    const screen = await render(UiSidebarNav, {
+      props: { groups: history, currentId: 'n1', variant: 'app', truncate: true },
+      slots: {
+        'item-actions': ({ item }: { item: { label: string } }) =>
+          h('button', { type: 'button' }, `Open ${item.label} beside`),
+      },
+    })
+    const nav = screen.getByRole('navigation').element()
+    expect(nav.classList).toContain('ui-sidebar-nav--app')
+    const current = screen.getByRole('button', { name: /^Release plan/ }).element() as HTMLElement
+    const other = screen.getByRole('button', { name: 'Weekly meeting', exact: true }).element()
+    // Resolves a token to the computed color, to compare with the items' computed styles.
+    const token = (name: string) => {
+      const probe = nav.appendChild(document.createElement('span'))
+      probe.style.color = `var(${name})`
+      const value = getComputedStyle(probe).color
+      probe.remove()
+      return value
+    }
+    expect(getComputedStyle(other).color).toBe(token('--color-text'))
+    expect(getComputedStyle(other).minHeight).toBe('34px')
+    expect(getComputedStyle(current).color).toBe(token('--color-accent'))
+    expect(getComputedStyle(current.closest('.row')!).backgroundColor).toBe(
+      token('--color-accent-surface'),
+    )
+
+    await screen.getByRole('button', { name: 'Weekly meeting', exact: true }).click()
+    expect(screen.emitted('select')).toHaveLength(1)
+    current.focus()
+    await userEvent.tab()
+    await expect
+      .element(screen.getByRole('button', { name: 'Open Release plan beside' }))
+      .toHaveFocus()
+    await expectAccessible(screen.container)
+  })
+
   it('keeps the labels as names when collapsed into an icon rail', async () => {
     const screen = await render(UiSidebarNav, {
       props: { groups: history, collapsed: true },
