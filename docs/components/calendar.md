@@ -16,6 +16,8 @@ api:
       markedDays: 'Days to underline with a dotted line in the compact size, as `YYYY-MM-DD`.'
       markedLabel: 'Text read after a marked day, such as "has a page".'
       date: 'Selected day as `YYYY-MM-DD`. It also decides which month, week, or day is shown. Use `v-model:date`.'
+    events:
+      selectEvent: 'Emitted with the event and the click event when an event is clicked. While there is a listener, events without `href` become buttons and month chips respond to clicks.'
     slots:
       event: 'Text of an event. Receives `event`. Defaults to its title.'
 ---
@@ -40,7 +42,9 @@ Dates are plain `YYYY-MM-DD` strings, and times are local times without an offse
 
 An event with `kind: 'deadline'` marks a point in time: a hollow square in the month view and a dashed line in the week and day views. A timed event without `end` lasts 30 minutes. Events that overlap in time are placed side by side.
 
-In the month view, a cell shows up to `maxPerDay` events and counts the rest. Below 560px, cells show only the marks, so show the selected day's events elsewhere, for example in a list next to the calendar.
+In the month view, a cell shows up to `maxPerDay` events and counts the rest. Below 560px, cells show only the marks, so show the selected day's events elsewhere, for example in a list next to the calendar. Below 560px, the week view keeps each day at least 72px wide and scrolls sideways.
+
+To open events from the calendar, for example in another pane on a modified click, listen for `selectEvent`. It receives the event and the click event. While there is a listener, events without `href` in the week and day views become buttons, and the chips in month cells respond to clicks too. Chips stay hidden from screen readers, so keep a list of the selected day's events for keyboard and screen reader users.
 
 ### Compact size
 
@@ -56,7 +60,7 @@ In the week and day views, each day's events are a group named by the date, and 
 
 In the compact size, the month is a plain table: each day is a link or a button in the tab order, named by its full date, today, and `markedLabel` when it is marked. Today has `aria-current="date"`, and with `dayHref` the selected day has `aria-current="page"`; without it, the selected button has `aria-pressed`.
 
-The month view's event chips are not links. Show the selected day's events as links elsewhere, for example in a list next to the calendar.
+The month view's event chips are not links, and with a `selectEvent` listener they respond only to pointer clicks. Show the selected day's events as links elsewhere, for example in a list next to the calendar.
 
 ### API
 

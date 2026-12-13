@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
+import { h } from 'vue'
 import UiCalendar from '../../app/components/UiCalendar.vue'
 import { expectAccessible } from './helpers'
 
@@ -108,5 +109,56 @@ describe('UiCalendar', () => {
     })
     await screen.getByRole('button', { name: /November 20/ }).click()
     expect(screen.emitted('update:date')).toEqual([['2026-11-20']])
+  })
+
+  it('reports clicks on events when the app listens for selectEvent', async () => {
+    const chosen: [string, boolean][] = []
+    const screen = await render(UiCalendar, {
+      props: {
+        events,
+        view: 'week',
+        label: 'Week',
+        today: '2026-11-16',
+        date: '2026-11-16',
+        onSelectEvent: (event: { key: string }, native: MouseEvent) =>
+          chosen.push([event.key, native.shiftKey]),
+      },
+    })
+    const monday = screen.getByRole('group', { name: 'Monday, November 16', exact: true })
+    await monday.getByRole('button', { name: /Review/ }).click()
+    expect(chosen).toEqual([['review', false]])
+    await expectAccessible(screen.container)
+
+    await screen.rerender({ view: 'month' })
+    const chip = [...screen.container.querySelectorAll<HTMLElement>('.ui-calendar__chip')].find(
+      (element) => element.textContent?.includes('Trip'),
+    )!
+    chip.click()
+    expect(chosen.at(-1)).toEqual(['trip', false])
+  })
+
+  it('keeps plain text events without a listener', async () => {
+    const screen = await render(UiCalendar, {
+      props: { events, view: 'week', label: 'Week', today: '2026-11-16', date: '2026-11-16' },
+    })
+    expect(screen.container.querySelector('.ui-calendar__event:is(button)')).toBeNull()
+  })
+
+  it('scrolls a week sideways in a narrow frame instead of squeezing the days', async () => {
+    const screen = await render(() =>
+      h('div', { style: 'width: 360px' }, [
+        h(UiCalendar, {
+          events,
+          view: 'week',
+          label: 'Week',
+          today: '2026-11-16',
+          date: '2026-11-16',
+        }),
+      ]),
+    )
+    const head = screen.container.querySelector<HTMLElement>('.ui-calendar__head')!
+    expect(head.getBoundingClientRect().width).toBeGreaterThanOrEqual(72)
+    const calendar = screen.container.querySelector<HTMLElement>('.ui-calendar')!
+    expect(calendar.scrollWidth).toBeGreaterThan(calendar.clientWidth)
   })
 })

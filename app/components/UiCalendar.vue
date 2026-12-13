@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends UiCalendarEvent">
-import { computed, nextTick, useTemplateRef } from 'vue'
+import { computed, getCurrentInstance, nextTick, useTemplateRef } from 'vue'
 import {
   addDays,
   addMonths,
@@ -52,6 +52,19 @@ const props = withDefaults(
   },
 )
 defineSlots<{ event?: (props: { event: T }) => unknown }>()
+const emit = defineEmits<{ selectEvent: [event: T, nativeEvent: MouseEvent] }>()
+// Events become clickable only for apps that listen, so calendars without a handler keep plain text.
+const instance = getCurrentInstance()
+const selectable = Boolean(instance?.vnode.props?.onSelectEvent)
+
+function eventTag(event: T) {
+  if (event.href) return props.linkComponent ?? ui.value.linkComponent
+  return selectable ? 'button' : 'span'
+}
+
+function onEventClick(event: T, nativeEvent: MouseEvent) {
+  if (selectable) emit('selectEvent', event, nativeEvent)
+}
 /** The selected day as `YYYY-MM-DD`. It also decides which month, week, or day is shown. */
 const date = defineModel<string>('date', { required: true })
 const ui = useUiConfig()
@@ -322,7 +335,8 @@ const timeline = computed(() =>
                 v-for="item in cell.shown"
                 :key="item.event.key"
                 class="ui-calendar__chip"
-                :class="{ 'is-highlighted': item.event.highlighted }"
+                :class="{ 'is-highlighted': item.event.highlighted, 'is-selectable': selectable }"
+                @click="onEventClick(item.event, $event)"
               >
                 <span class="ui-calendar__mark" :class="{ 'is-deadline': item.deadline }" />
                 <span class="ui-calendar__chip-text"
@@ -376,12 +390,14 @@ const timeline = computed(() =>
           :aria-label="`${fullFormat.format(parseDate(column.day))}, ${ui.messages.calendar.allDay}`"
         >
           <component
-            :is="item.event.href ? (linkComponent ?? ui.linkComponent) : 'span'"
+            :is="eventTag(item.event)"
             v-for="item in column.allDay"
             :key="item.event.key"
             :href="item.event.href"
+            :type="eventTag(item.event) === 'button' ? 'button' : undefined"
             class="ui-calendar__event is-static"
             :class="{ 'is-highlighted': item.event.highlighted }"
+            @click="onEventClick(item.event, $event)"
             ><slot name="event" :event="item.event">{{ item.event.title }}</slot></component
           >
         </div>
@@ -400,13 +416,15 @@ const timeline = computed(() =>
           :style="{ height: `${gridHeight}px` }"
         >
           <component
-            :is="item.event.href ? (linkComponent ?? ui.linkComponent) : 'span'"
+            :is="eventTag(item.event)"
             v-for="{ item, style } in column.timed"
             :key="item.event.key"
             :href="item.event.href"
+            :type="eventTag(item.event) === 'button' ? 'button' : undefined"
             class="ui-calendar__event"
             :class="{ 'is-highlighted': item.event.highlighted }"
             :style="style"
+            @click="onEventClick(item.event, $event)"
             ><span class="ui-calendar__time"
               >{{ timeText(item.start)
               }}<UiVisuallyHidden>–{{ timeText(item.end) }}</UiVisuallyHidden></span
@@ -414,12 +432,14 @@ const timeline = computed(() =>
             <slot name="event" :event="item.event">{{ item.event.title }}</slot></component
           >
           <component
-            :is="item.event.href ? (linkComponent ?? ui.linkComponent) : 'span'"
+            :is="eventTag(item.event)"
             v-for="{ item, style } in column.deadlines"
             :key="item.event.key"
             :href="item.event.href"
+            :type="eventTag(item.event) === 'button' ? 'button' : undefined"
             class="ui-calendar__deadline"
             :style="style"
+            @click="onEventClick(item.event, $event)"
             ><span
               ><UiVisuallyHidden>{{ `${ui.messages.calendar.due} ` }}</UiVisuallyHidden
               >{{ timeText(item.start) }}
@@ -514,6 +534,10 @@ const timeline = computed(() =>
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   overflow: hidden;
+
+  &.ui-calendar--week {
+    overflow-x: auto;
+  }
 }
 .is-sunday {
   color: var(--color-danger);
@@ -620,6 +644,14 @@ const timeline = computed(() =>
   font-size: 12px;
   line-height: 1.75;
 
+  &.is-selectable {
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-surface) 85%, var(--color-line));
+    }
+  }
+
   &.is-highlighted {
     box-shadow: inset 3px 0 0 var(--color-accent);
   }
@@ -660,6 +692,15 @@ const timeline = computed(() =>
 
   .ui-calendar--day & {
     --ui-calendar-columns: 1;
+  }
+
+  // In a narrow frame, days keep a readable width and the week scrolls sideways as one.
+  @container ui-calendar (max-width: 560px) {
+    .ui-calendar--week & {
+      grid-template-columns: 44px repeat(7, minmax(72px, 1fr));
+      width: max-content;
+      min-width: 100%;
+    }
   }
 }
 .ui-calendar__heads,
@@ -761,8 +802,26 @@ const timeline = computed(() =>
     border-left-color: var(--color-accent);
   }
 
-  &:is(a):hover {
-    background: color-mix(in srgb, var(--color-surface) 70%, var(--color-line));
+  &:is(a, button) {
+    cursor: pointer;
+  }
+
+  // Light enough that the muted time text keeps its contrast.
+  &:is(a, button):hover {
+    background: color-mix(in srgb, var(--color-surface) 85%, var(--color-line));
+  }
+
+  &:is(button) {
+    border-block: 0;
+    border-right: 0;
+    font: inherit;
+    font-size: 12px;
+    text-align: start;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
   }
 }
 .ui-calendar__time {
@@ -774,6 +833,12 @@ const timeline = computed(() =>
 }
 .ui-calendar__deadline {
   position: absolute;
+  padding: 0;
+  border-inline: 0;
+  border-bottom: 0;
+  background: transparent;
+  font: inherit;
+
   right: 0;
   left: 0;
   height: 0;
