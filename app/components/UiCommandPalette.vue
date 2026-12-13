@@ -31,8 +31,13 @@ const props = withDefaults(
     linkComponent: undefined,
   },
 )
-const emit = defineEmits<{ select: [value: string] }>()
-defineSlots<{ footer?: () => unknown; empty?: () => unknown }>()
+const emit = defineEmits<{ select: [value: string, event: KeyboardEvent | MouseEvent] }>()
+defineSlots<{
+  footer?: () => unknown
+  empty?: () => unknown
+  /** Secondary actions at the end of an option, such as "open beside". */
+  'item-actions'?: (props: { item: Option }) => unknown
+}>()
 const open = defineModel<boolean>('open', { default: false })
 const query = defineModel<string>('query', { default: '' })
 
@@ -137,24 +142,25 @@ function move(step: number) {
   })
 }
 
-function choose(option: Entry) {
-  emit('select', option.item.value)
+function choose(option: Entry, event: KeyboardEvent | MouseEvent) {
+  emit('select', option.item.value, event)
   dialog.value?.close()
 }
 
 // Enter on a link option clicks it, so the app's link component navigates as it would for a mouse click.
-function chooseActive() {
+// Shift+Enter on a link is left to the app through `select`, as a link click cannot carry it.
+function chooseActive(event: KeyboardEvent) {
   const option = options.value.find((candidate) => candidate.item.value === active.value)
   if (!option) return
-  if (option.item.href) document.getElementById(optionId(option.index))?.click()
-  else choose(option)
+  if (option.item.href && !event.shiftKey) document.getElementById(optionId(option.index))?.click()
+  else choose(option, event)
 }
 
 function onKeydown(event: KeyboardEvent) {
   if (event.isComposing) return
   if (event.key === 'ArrowDown') move(1)
   else if (event.key === 'ArrowUp') move(-1)
-  else if (event.key === 'Enter') chooseActive()
+  else if (event.key === 'Enter') chooseActive(event)
   else return
   event.preventDefault()
 }
@@ -162,7 +168,7 @@ function onKeydown(event: KeyboardEvent) {
 function onOptionClick(option: Entry, event: MouseEvent) {
   // Modified clicks on links open a new tab, so the palette stays open for more.
   if (option.item.href && (event.metaKey || event.ctrlKey || event.shiftKey)) return
-  choose(option)
+  choose(option, event)
 }
 </script>
 
@@ -222,38 +228,51 @@ function onOptionClick(option: Entry, event: MouseEvent) {
             >
               {{ section.label.text }}
             </div>
-            <component
-              :is="option.item.href ? (linkComponent ?? ui.linkComponent) : 'div'"
+            <div
               v-for="option in section.options"
-              :id="optionId(option.index)"
               :key="option.index"
-              :href="option.item.href"
-              class="ui-command-palette__item"
-              :class="{ 'is-muted': option.item.tone === 'muted' }"
-              role="option"
-              tabindex="-1"
-              :aria-selected="option.item.value === active"
-              :data-highlighted="option.item.value === active ? '' : undefined"
-              @mousemove="highlight(option.item.value)"
-              @mousedown.prevent
-              @click="onOptionClick(option, $event)"
+              class="ui-command-palette__row"
+              role="presentation"
             >
-              <UiAvatar
-                v-if="option.item.avatar"
-                :name="option.item.avatar.name"
-                :src="option.item.avatar.src"
-                alt=""
-                :size="24"
-              />
-              <UiIcon v-else-if="option.item.icon" :name="option.item.icon" />
-              <span class="ui-command-palette__text">{{ option.item.label }}</span>
-              <span v-if="option.item.meta" class="ui-command-palette__meta">{{
-                option.item.meta
-              }}</span>
-              <UiKbd v-if="option.item.shortcut" class="ui-command-palette__shortcut">{{
-                option.item.shortcut
-              }}</UiKbd>
-            </component>
+              <component
+                :is="option.item.href ? (linkComponent ?? ui.linkComponent) : 'div'"
+                :id="optionId(option.index)"
+                :href="option.item.href"
+                class="ui-command-palette__item"
+                :class="{ 'is-muted': option.item.tone === 'muted' }"
+                role="option"
+                tabindex="-1"
+                :aria-selected="option.item.value === active"
+                :data-highlighted="option.item.value === active ? '' : undefined"
+                @mousemove="highlight(option.item.value)"
+                @mousedown.prevent
+                @click="onOptionClick(option, $event)"
+              >
+                <UiAvatar
+                  v-if="option.item.avatar"
+                  :name="option.item.avatar.name"
+                  :src="option.item.avatar.src"
+                  alt=""
+                  :size="24"
+                />
+                <UiIcon v-else-if="option.item.icon" :name="option.item.icon" />
+                <span class="ui-command-palette__text">{{ option.item.label }}</span>
+                <span v-if="option.item.meta" class="ui-command-palette__meta">{{
+                  option.item.meta
+                }}</span>
+                <UiKbd v-if="option.item.shortcut" class="ui-command-palette__shortcut">{{
+                  option.item.shortcut
+                }}</UiKbd>
+              </component>
+              <span
+                v-if="$slots['item-actions']"
+                class="ui-command-palette__actions"
+                aria-hidden="true"
+                @mousedown.prevent
+              >
+                <slot name="item-actions" :item="option.item" />
+              </span>
+            </div>
           </div>
           <div v-if="showEmpty" class="ui-command-palette__empty" role="presentation">
             <slot name="empty">{{ emptyText ?? ui.messages.combobox.empty }}</slot>
@@ -399,6 +418,32 @@ function onOptionClick(option: Entry, event: MouseEvent) {
 }
 .ui-command-palette__shortcut {
   flex: none;
+}
+.ui-command-palette__row {
+  position: relative;
+}
+// Actions sit beside the option, which may not hold interactive content, and cover its end while shown.
+// Focus stays in the input, so they are for pointers only and hidden from screen readers.
+.ui-command-palette__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  visibility: hidden;
+
+  .ui-command-palette__row:hover &,
+  .ui-command-palette__row:has([data-highlighted]) & {
+    visibility: visible;
+  }
+
+  @media (hover: none) {
+    visibility: visible;
+  }
 }
 .ui-command-palette__label {
   padding: 6px 10px 2px;

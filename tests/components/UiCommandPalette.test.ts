@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-vue'
 import UiCommandPalette from '../../app/components/UiCommandPalette.vue'
@@ -35,8 +36,42 @@ describe('UiCommandPalette', () => {
     const screen = await render(UiCommandPalette, { props: { items, label: 'Go to', open: true } })
     await expect.element(page.getByRole('combobox')).toHaveFocus()
     await userEvent.keyboard('{Enter}')
-    expect(screen.emitted('select')).toEqual([['design']])
+    const [[value, event]] = screen.emitted('select') as [[string, KeyboardEvent]]
+    expect(value).toBe('design')
+    expect(event).toBeInstanceOf(KeyboardEvent)
     expect(screen.emitted('update:open')).toEqual([[false]])
+  })
+
+  it('passes Shift+Enter on a link to select instead of following it', async () => {
+    const screen = await render(UiCommandPalette, { props: { items, label: 'Go to', open: true } })
+    await expect.element(page.getByRole('combobox')).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}{Shift>}{Enter}{/Shift}')
+    const [[value, event]] = screen.emitted('select') as [[string, KeyboardEvent]]
+    expect(value).toBe('meeting')
+    expect(event.shiftKey).toBe(true)
+    expect(location.hash).not.toBe('#meeting')
+  })
+
+  it('runs an item action without choosing the option', async () => {
+    const acted: string[] = []
+    const screen = await render(UiCommandPalette, {
+      props: { items, label: 'Go to', open: true },
+      slots: {
+        'item-actions': ({ item }: { item: { value: string } }) =>
+          h(
+            'button',
+            { type: 'button', tabindex: -1, onClick: () => acted.push(item.value) },
+            'Beside',
+          ),
+      },
+    })
+    await expect.element(page.getByRole('combobox')).toHaveFocus()
+    const design = document.querySelector<HTMLElement>('.ui-command-palette__actions button')!
+    design.click()
+    expect(acted).toEqual(['design'])
+    expect(screen.emitted('select')).toBeUndefined()
+    await expect.element(page.getByRole('combobox')).toHaveFocus()
+    await expectAccessible(document.querySelector('.ui-command-palette')!)
   })
 
   it('follows a link option on Enter', async () => {
@@ -44,7 +79,7 @@ describe('UiCommandPalette', () => {
     await expect.element(page.getByRole('combobox')).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(location.hash).toBe('#meeting')
-    expect(screen.emitted('select')).toEqual([['meeting']])
+    expect((screen.emitted('select') as unknown[][])[0]![0]).toBe('meeting')
     history.replaceState(null, '', location.pathname)
   })
 

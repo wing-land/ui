@@ -5,6 +5,14 @@ import { computed, ref } from 'vue'
 const open = ref(false)
 const query = ref('')
 const chosen = ref('')
+
+function choose(value: string, beside: boolean) {
+  chosen.value = beside ? `${value} (beside)` : value
+  open.value = false
+}
+function onSelect(value: string, event: KeyboardEvent | MouseEvent) {
+  choose(value, event.shiftKey)
+}
 const pages = ['Design review', 'Weekly meeting', 'Release checklist', 'Reading notes']
 const items = computed<UiCommandItem[]>(() => {
   const typed = query.value.trim().toLowerCase()
@@ -32,9 +40,20 @@ const items = computed<UiCommandItem[]>(() => {
       :items="items"
       label="Go to"
       placeholder="Type a page name or an action"
-      @select="chosen = $event"
+      @select="onSelect"
     >
-      <template #footer>↑↓ to choose · Enter to open</template>
+      <template #item-actions="{ item }">
+        <UiButton
+          v-if="item.value.startsWith('page:')"
+          variant="ghost"
+          size="sm"
+          icon="columns"
+          label="Open beside"
+          tabindex="-1"
+          @click="choose(item.value, true)"
+        />
+      </template>
+      <template #footer>↑↓ to choose · Enter to open · Shift+Enter to open beside</template>
     </UiCommandPalette>
   </div>
 </template>
