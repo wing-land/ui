@@ -39,6 +39,7 @@ function add() {
       v-model:sizes="sizes"
       :min-pane-width="200"
       :collapse-below="480"
+      :max-visible="2"
       label="Workspace"
       @close="close"
       @reorder="reorder"
@@ -51,27 +52,10 @@ function add() {
         :icon="pane.icon"
         :closable="panes.length > 1"
         maximizable
+        reorderable
       >
         <template v-if="pane.id === 'note'" #header-meta>
           <UiBadge tone="success">Saved</UiBadge>
-        </template>
-        <template #header-actions="{ moveBefore, moveAfter, canMoveBefore, canMoveAfter }">
-          <UiButton
-            v-if="canMoveBefore"
-            variant="ghost"
-            size="sm"
-            icon="arrow-left"
-            label="Move left"
-            @click="moveBefore"
-          />
-          <UiButton
-            v-if="canMoveAfter"
-            variant="ghost"
-            size="sm"
-            icon="arrow-right"
-            label="Move right"
-            @click="moveAfter"
-          />
         </template>
         <div class="body">
           <p v-for="n in 16" :key="n">{{ pane.title }}, line {{ n }}</p>

@@ -23,6 +23,7 @@ export interface UiPaneGroupContext {
   move: (id: string, step: -1 | 1) => void
   toggleMaximize: (id: string) => void
   isVisible: (id: string) => boolean
+  previousVisible: (id: string) => string | undefined
   hasSeparatorBefore: (id: string) => boolean
   separatorValue: (id: string) => number
   paneStyle: (id: string) => Record<string, string> | undefined

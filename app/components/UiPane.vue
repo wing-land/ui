@@ -16,8 +16,10 @@ const props = withDefaults(
     closable?: boolean
     /** Shows a button that shows this pane alone while there are other panes. */
     maximizable?: boolean
+    /** Shows buttons that move the pane left and right. UiPaneGroup emits `reorder`. */
+    reorderable?: boolean
   }>(),
-  { icon: undefined, closable: false, maximizable: false },
+  { icon: undefined, closable: false, maximizable: false, reorderable: false },
 )
 defineOptions({ inheritAttrs: false })
 defineSlots<{
@@ -57,7 +59,10 @@ const showMaximize = computed(
   () => props.maximizable && !collapsed.value && (count.value > 1 || isMaximized.value),
 )
 const domId = computed(() => (group ? paneElementId(group.baseId, props.id) : undefined))
-const previous = computed(() => group?.panes.value[index.value - 1])
+const previous = computed(() => {
+  const id = group?.previousVisible(props.id)
+  return group?.panes.value.find((pane) => pane.id === id)
+})
 const previousId = computed(() =>
   group && previous.value ? paneElementId(group.baseId, previous.value.id) : undefined,
 )
@@ -116,6 +121,24 @@ const slotProps = computed(() => ({
       <div v-if="$slots['header-meta']" class="ui-pane__meta"><slot name="header-meta" /></div>
       <div class="ui-pane__actions">
         <slot name="header-actions" v-bind="slotProps" />
+        <template v-if="reorderable && !collapsed && count > 1">
+          <UiButton
+            variant="ghost"
+            size="sm"
+            icon="arrow-left"
+            :label="ui.messages.paneGroup.moveBefore"
+            :disabled="!slotProps.canMoveBefore"
+            @click="slotProps.moveBefore"
+          />
+          <UiButton
+            variant="ghost"
+            size="sm"
+            icon="arrow-right"
+            :label="ui.messages.paneGroup.moveAfter"
+            :disabled="!slotProps.canMoveAfter"
+            @click="slotProps.moveAfter"
+          />
+        </template>
         <UiButton
           v-if="showMaximize"
           variant="ghost"

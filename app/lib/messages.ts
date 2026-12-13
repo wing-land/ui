@@ -117,6 +117,8 @@ export interface UiMessages {
     close: (title: string) => string
     maximize: string
     restore: string
+    moveBefore: string
+    moveAfter: string
   }
 }
 
@@ -207,6 +209,8 @@ export const en: UiLocale = {
       close: (title) => `Close ${title}`,
       maximize: 'Maximize',
       restore: 'Restore layout',
+      moveBefore: 'Move left',
+      moveAfter: 'Move right',
     },
   },
 }
@@ -297,6 +301,8 @@ export const ja: UiLocale = {
       close: (title) => `${title}を閉じる`,
       maximize: '最大化',
       restore: '元の配置に戻す',
+      moveBefore: '左へ移動',
+      moveAfter: '右へ移動',
     },
   },
 }

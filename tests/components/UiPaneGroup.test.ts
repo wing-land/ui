@@ -180,4 +180,45 @@ describe('UiPaneGroup', () => {
     await userEvent.keyboard('{Delete}')
     expect(screen.emitted('close')).toEqual([['chat']])
   })
+
+  it('keeps at most maxVisible panes on screen and brings in the active one', async () => {
+    const active = ref('a')
+    const screen = await render(
+      defineComponent(
+        () => () =>
+          h('div', { style: 'width: 1000px; height: 300px' }, [
+            h(
+              UiPaneGroup,
+              {
+                activePane: active.value,
+                'onUpdate:activePane': (value: string | undefined) => (active.value = value ?? ''),
+                maxVisible: 2,
+                minPaneWidth: 200,
+              },
+              () =>
+                ['a', 'b', 'c'].map((id) =>
+                  h(UiPane, { key: id, id, title: `Pane ${id}`, reorderable: true }, () =>
+                    h('p', `Pane ${id} body`),
+                  ),
+                ),
+            ),
+          ]),
+      ),
+    )
+    await expect.poll(() => shown(screen.container, 'Pane c')).toBe(false)
+    expect(shown(screen.container, 'Pane a')).toBe(true)
+    const switcher = screen.getByRole('group', { name: 'Open panes' }).last()
+    await expect
+      .element(switcher.getByRole('button', { name: 'Pane a' }))
+      .toHaveAttribute('aria-current', 'true')
+    await switcher.getByRole('button', { name: 'Pane c' }).click()
+    await expect.poll(() => shown(screen.container, 'Pane c')).toBe(true)
+    expect(shown(screen.container, 'Pane b')).toBe(true)
+    expect(shown(screen.container, 'Pane a')).toBe(false)
+    await expect
+      .element(screen.getByRole('separator'))
+      .toHaveAccessibleName('Resize Pane b and Pane c')
+    await expect.element(screen.getByRole('button', { name: 'Move right' }).last()).toBeDisabled()
+    await expectAccessible(screen.container)
+  })
 })

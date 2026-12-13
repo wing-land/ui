@@ -25,12 +25,14 @@ const props = withDefaults(
   defineProps<{
     /** Narrowest width of a pane in px while the panes are side by side. */
     minPaneWidth?: number
+    /** Most panes side by side. The others wait in the switcher until they become active. */
+    maxVisible?: number
     /** At this width in px or less, only the active pane shows, with a switcher above it. */
     collapseBelow?: number
     /** Accessible name of the group and its switcher. Defaults to the locale text. */
     label?: string
   }>(),
-  { minPaneWidth: 320, collapseBelow: 768, label: undefined },
+  { minPaneWidth: 320, maxVisible: undefined, collapseBelow: 768, label: undefined },
 )
 const emit = defineEmits<{
   resize: [sizes: number[]]
@@ -108,51 +110,75 @@ function toggleMaximize(id: string) {
   maximizedPane.value = maximized.value === id ? null : id
 }
 
+// The window of side-by-side panes moves only as far as needed to keep the active pane in it.
+let windowStart = 0
+const sideBySide = computed(() => {
+  const limit = props.maxVisible
+  if (!limit || limit < 1 || ids.value.length <= limit) return ids.value
+  const index = Math.max(ids.value.indexOf(active.value ?? ''), 0)
+  windowStart = Math.min(
+    Math.max(windowStart, index - limit + 1, 0),
+    index,
+    ids.value.length - limit,
+  )
+  return ids.value.slice(windowStart, windowStart + limit)
+})
 const visibleIds = computed(() => {
   if (collapsed.value) return active.value ? [active.value] : []
-  return maximized.value ? [maximized.value] : ids.value
+  return maximized.value ? [maximized.value] : sideBySide.value
 })
+const overflowing = computed(
+  () => !collapsed.value && !maximized.value && sideBySide.value.length < ids.value.length,
+)
 const isVisible = (id: string) => visibleIds.value.includes(id)
-const hasSeparatorBefore = (id: string) => visibleIds.value.indexOf(id) > 0
+const previousVisible = (id: string) => visibleIds.value[visibleIds.value.indexOf(id) - 1]
+const hasSeparatorBefore = (id: string) => previousVisible(id) !== undefined
+
+const shareOf = (id: string | undefined) => (id ? (shares.value[ids.value.indexOf(id)] ?? 0) : 0)
 
 function separatorValue(id: string) {
-  const index = ids.value.indexOf(id)
-  const before = shares.value[index - 1] ?? 0
-  const after = shares.value[index] ?? 0
+  const before = shareOf(previousVisible(id))
+  const after = shareOf(id)
   return before + after > 0 ? Math.round((before / (before + after)) * 100) : 50
 }
 
 function paneStyle(id: string) {
   if (visibleIds.value.length < 2) return undefined
-  const share = shares.value[ids.value.indexOf(id)] ?? 0
-  return { flex: `${share * 100} 1 0px`, minWidth: `${props.minPaneWidth}px` }
+  return { flex: `${shareOf(id) * 100} 1 0px`, minWidth: `${props.minPaneWidth}px` }
 }
 
-// Pixel widths of every pane in order. Only called while all panes are side by side.
+// Pixel widths of the panes on screen, keyed by id.
 function widths() {
-  return panes.value.map((pane) => pane.el?.getBoundingClientRect().width ?? 0)
+  const result = new Map<string, number>()
+  for (const pane of panes.value) {
+    if (isVisible(pane.id)) result.set(pane.id, pane.el?.getBoundingClientRect().width ?? 0)
+  }
+  return result
 }
 
+// Panes on screen share their part of the whole by width; panes waiting in the switcher keep theirs.
 function resizeEdge(id: string, delta: number, from = widths()) {
-  const index = ids.value.indexOf(id)
-  if (index < 1) return
-  const next = [...from]
-  ;[next[index - 1], next[index]] = moveEdge(
-    from[index - 1]!,
-    from[index]!,
-    delta,
-    props.minPaneWidth,
+  const before = previousVisible(id)
+  if (!before) return
+  const next = new Map(from)
+  const [left, right] = moveEdge(from.get(before)!, from.get(id)!, delta, props.minPaneWidth)
+  next.set(before, left)
+  next.set(id, right)
+  const total = [...next.values()].reduce((sum, width) => sum + width, 0)
+  const onScreen = [...next.keys()].reduce((sum, key) => sum + shareOf(key), 0)
+  const result = normalizeSizes(
+    ids.value.map((key) =>
+      next.has(key) && total > 0 ? (next.get(key)! / total) * onScreen : shareOf(key),
+    ),
   )
-  const result = normalizeSizes(next)
   sizes.value = result
   // The model only reads back the new value after the parent re-renders, so callers use this one.
   return result
 }
 
 function resizeByKey(id: string, event: KeyboardEvent) {
-  const index = ids.value.indexOf(id)
   const current = widths()
-  const pair = (current[index - 1] ?? 0) + (current[index] ?? 0)
+  const pair = (current.get(previousVisible(id) ?? '') ?? 0) + (current.get(id) ?? 0)
   const delta = {
     ArrowLeft: -step,
     ArrowRight: step,
@@ -206,6 +232,7 @@ provide(paneGroupKey, {
   move,
   toggleMaximize,
   isVisible,
+  previousVisible,
   hasSeparatorBefore,
   separatorValue,
   paneStyle,
@@ -223,7 +250,9 @@ onMounted(() => {
 onUpdated(sort)
 onBeforeUnmount(() => observer?.disconnect())
 
-const showSwitcher = computed(() => collapsed.value && panes.value.length > 0)
+const showSwitcher = computed(
+  () => (collapsed.value && panes.value.length > 0) || overflowing.value,
+)
 
 function focusTab(id: string) {
   activate(id)
@@ -233,12 +262,14 @@ function focusTab(id: string) {
 function onTabKeydown(event: KeyboardEvent, id: string) {
   const index = ids.value.indexOf(id)
   const last = ids.value.length - 1
-  const target = {
-    ArrowLeft: index - 1 < 0 ? last : index - 1,
-    ArrowRight: index + 1 > last ? 0 : index + 1,
-    Home: 0,
-    End: last,
-  }[event.key]
+  const target = collapsed.value
+    ? {
+        ArrowLeft: index - 1 < 0 ? last : index - 1,
+        ArrowRight: index + 1 > last ? 0 : index + 1,
+        Home: 0,
+        End: last,
+      }[event.key]
+    : undefined
   if (target !== undefined) {
     event.preventDefault()
     focusTab(ids.value[target]!)
@@ -261,7 +292,12 @@ function onTabKeydown(event: KeyboardEvent, id: string) {
     :aria-label="groupLabel"
   >
     <div v-if="showSwitcher" class="ui-pane-group__switcher">
-      <div class="ui-pane-group__tabs" role="tablist" :aria-label="groupLabel">
+      <!-- Collapsed, it is a tab list for the one pane shown. Otherwise panes share the screen, so plain buttons. -->
+      <div
+        class="ui-pane-group__tabs"
+        :role="collapsed ? 'tablist' : 'group'"
+        :aria-label="groupLabel"
+      >
         <span
           v-for="pane in panes"
           :key="pane.id"
@@ -273,10 +309,11 @@ function onTabKeydown(event: KeyboardEvent, id: string) {
             :id="paneTabId(baseId, pane.id)"
             type="button"
             class="ui-pane-group__tab"
-            role="tab"
-            :aria-selected="pane.id === active"
+            :role="collapsed ? 'tab' : undefined"
+            :aria-selected="collapsed ? pane.id === active : undefined"
+            :aria-current="!collapsed && pane.id === active ? 'true' : undefined"
             :aria-controls="paneElementId(baseId, pane.id)"
-            :tabindex="pane.id === active ? 0 : -1"
+            :tabindex="collapsed && pane.id !== active ? -1 : undefined"
             @click="activate(pane.id)"
             @keydown="onTabKeydown($event, pane.id)"
           >
