@@ -7,7 +7,7 @@ api:
       maximizedPane: '`id` of the pane shown alone, or `null`. Use `v-model:maximizedPane`.'
       minPaneWidth: 'Narrowest width of a pane in px while the panes are side by side.'
       maxVisible: 'Most panes side by side. The others wait in a switcher above the panes and come in when they become active.'
-      collapseBelow: 'At this width in px or less, only the active pane shows, with a switcher above it.'
+      collapseBelow: 'At this width in px or less, only the active pane shows, with a switcher above it when there are two or more.'
       label: 'Accessible name of the group and its switcher. Defaults to the locale text.'
     events:
       resize: 'Emitted with the new `sizes` when a resize by mouse, touch, or keyboard ends.'
@@ -34,7 +34,7 @@ api:
 
 ## UiPaneGroup
 
-Working areas side by side, such as a document next to a chat, or an editor split in two. Each pane has a header and scrolls on its own, and the handles between panes change their widths. On narrow screens, only the active pane shows, and a switcher above it moves between panes.
+Working areas side by side, such as a document next to a chat, or an editor split in two. Each pane has a header and scrolls on its own, and the handles between panes change their widths. On narrow screens, only the active pane shows, and a switcher above it moves between panes when there are two or more.
 
 <DocsDemo name="UiPaneGroup" />
 

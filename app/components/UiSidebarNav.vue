@@ -178,7 +178,7 @@ ul {
   flex: none;
   margin-top: calc((1lh - 1em) / 2);
 }
-.is-truncated {
+.ui-sidebar-nav.is-truncated {
   .item {
     align-items: center;
   }
@@ -219,7 +219,8 @@ ul {
 .row:has(.actions):is(:hover, :focus-within) .meta {
   visibility: hidden;
 }
-.is-collapsed {
+// On the root only: a pane around the nav may carry its own `is-collapsed`.
+.ui-sidebar-nav.is-collapsed {
   h2 {
     position: absolute;
     width: 1px;

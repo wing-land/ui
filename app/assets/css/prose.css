@@ -145,3 +145,54 @@
     font-size: 26px;
   }
 }
+/* Compact: short text in a narrow column, such as a chat reply. Headings stay close to the body size. */
+.prose.prose--compact {
+  font-size: inherit;
+  line-height: 1.7;
+}
+.prose.prose--compact > :first-child:not(:where(.ui-not-prose *)) {
+  margin-top: 0;
+}
+.prose.prose--compact > :last-child:not(:where(.ui-not-prose *)) {
+  margin-bottom: 0;
+}
+.prose.prose--compact :is(h1, h2):not(:where(.ui-not-prose *)) {
+  margin: 1.25em 0 0.5em;
+  font-size: 1.15em;
+}
+.prose.prose--compact :is(h3, h4, h5, h6):not(:where(.ui-not-prose *)) {
+  margin: 1em 0 0.5em;
+  font-size: 1em;
+}
+.prose.prose--compact p:not(:where(.ui-not-prose *)) {
+  margin: 0 0 0.75em;
+}
+.prose.prose--compact li:not(:where(.ui-not-prose *)) {
+  margin-block: 0.25em;
+}
+.prose.prose--compact :is(blockquote, figure):not(:where(.ui-not-prose *)) {
+  margin: 0.75em 0;
+}
+.prose.prose--compact hr:not(:where(.ui-not-prose *)) {
+  margin-block: 1em;
+}
+/* A narrow column cannot fit long lines, so code blocks and tables scroll sideways. */
+.prose.prose--compact pre:not(:where(.ui-not-prose *)) {
+  margin: 0.75em 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  line-height: 1.6;
+}
+.prose.prose--compact table:not(:where(.ui-not-prose *)) {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  margin: 0.75em 0;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.prose.prose--compact :is(th, td):not(:where(.ui-not-prose *)) {
+  padding: 6px 10px;
+}

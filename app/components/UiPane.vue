@@ -53,6 +53,8 @@ const index = computed(() => group?.panes.value.indexOf(entry) ?? 0)
 const count = computed(() => group?.panes.value.length ?? 1)
 const isActive = computed(() => group?.active.value === props.id)
 const collapsed = computed(() => group?.collapsed.value ?? false)
+// Collapsed with others, the pane is a tab panel of the switcher; alone, there is no switcher to name it.
+const tabbed = computed(() => collapsed.value && count.value > 1)
 const visible = computed(() => group?.isVisible(props.id) ?? true)
 const isMaximized = computed(() => group?.maximized.value === props.id)
 const showMaximize = computed(
@@ -110,8 +112,8 @@ const slotProps = computed(() => ({
     class="ui-pane"
     :class="{ 'is-active': isActive, 'is-marked': marked, 'is-collapsed': collapsed }"
     :style="group?.paneStyle(id)"
-    :role="collapsed ? 'tabpanel' : undefined"
-    :aria-labelledby="collapsed && group ? paneTabId(group.baseId, id) : titleId"
+    :role="tabbed ? 'tabpanel' : undefined"
+    :aria-labelledby="tabbed && group ? paneTabId(group.baseId, id) : titleId"
     @pointerdown="activate"
     @focusin="activate"
   >
@@ -175,7 +177,7 @@ const slotProps = computed(() => ({
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-popover);
-  background: var(--color-field);
+  background: var(--color-pane);
   container-type: inline-size;
 
   &.is-collapsed {
@@ -213,8 +215,9 @@ const slotProps = computed(() => ({
     color: var(--color-accent);
   }
 }
+// The title takes only its own width so the meta, such as a sync status, sits right after it.
 .ui-pane__title {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   font-weight: 600;
@@ -234,6 +237,7 @@ const slotProps = computed(() => ({
   flex: none;
   align-items: center;
   gap: 2px;
+  margin-inline-start: auto;
 
   &:empty {
     display: none;

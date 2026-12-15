@@ -111,15 +111,18 @@ const value = computed(() => model.value ?? props.items[0]?.value)
 }
 .ui-tabs__end {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-3);
   margin-inline-start: auto;
   padding-bottom: var(--space-2);
 
-  // In a narrow frame, such as a phone or a pane, the controls take a row of their own under the tabs.
+  // Kept on one line, the controls move under the tabs as a group when they do not fit beside them,
+  // rather than stacking into a ragged block next to the tabs.
+  // In a narrow frame, such as a phone or a pane, they take a row of their own and may wrap there.
   @container ui-tabs (max-width: 560px) {
     flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 }
 .ui-tabs__trigger {

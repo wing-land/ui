@@ -141,7 +141,10 @@ function clear() {
   flex-wrap: nowrap;
   gap: 0;
   max-width: 100%;
-  overflow: hidden;
+  // A bar wider than its column scrolls sideways, so no option is cut off out of reach.
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   border: 1px solid var(--color-line);
   border-radius: 999px;
 
@@ -166,8 +169,9 @@ function clear() {
     }
   }
 
+  // With its border the small bar is as tall as a small button, so the two line up in a toolbar row.
   &.ui-toggle-group--sm .ui-toggle-group__item {
-    min-height: 28px;
+    min-height: calc(var(--control-dense) - 2px);
     padding: 2px 12px;
   }
 }

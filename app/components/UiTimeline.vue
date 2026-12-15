@@ -173,7 +173,7 @@ p {
 }
 
 // The date column is short in compact timelines, so it keeps its column at every width.
-.is-compact {
+.ui-timeline.is-compact {
   margin: 0;
 
   li {

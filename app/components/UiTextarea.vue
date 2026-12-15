@@ -19,6 +19,8 @@ const props = withDefaults(
     /** Grows with the text from `rows` lines up to `maxRows` lines, then scrolls. */
     autoGrow?: boolean
     maxRows?: number
+    /** `title` matches a page heading and shows its box only on hover and focus, for a title that wraps. */
+    size?: 'md' | 'title'
   }>(),
   {
     id: undefined,
@@ -31,6 +33,7 @@ const props = withDefaults(
     variant: 'boxed',
     autoGrow: false,
     maxRows: 8,
+    size: 'md',
   },
 )
 defineOptions({ inheritAttrs: false })
@@ -65,7 +68,7 @@ function fit() {
 onMounted(fit)
 watch(model, () => void nextTick(fit))
 
-defineExpose({ focus: () => textarea.value?.focus() })
+defineExpose({ focus: () => textarea.value?.focus(), select: () => textarea.value?.select() })
 </script>
 
 <template>
@@ -76,6 +79,7 @@ defineExpose({ focus: () => textarea.value?.focus() })
         'is-invalid': control.invalid.value,
         'is-disabled': control.disabled.value,
         'is-plain': variant === 'plain',
+        'is-title': size === 'title',
       }"
     >
       <textarea
@@ -129,6 +133,24 @@ defineExpose({ focus: () => textarea.value?.focus() })
 
   &.is-plain.is-invalid {
     border-color: transparent;
+  }
+
+  &.is-title {
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    border-color: transparent;
+    background: transparent;
+    font-size: clamp(26px, 3vw, 32px);
+    font-weight: 600;
+
+    &:hover {
+      border-color: var(--color-line);
+    }
+
+    &:focus-within {
+      border-color: var(--color-accent);
+      background: var(--color-field);
+    }
   }
 }
 .ui-textarea__control {

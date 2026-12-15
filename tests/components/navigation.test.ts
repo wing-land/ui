@@ -180,4 +180,12 @@ describe('UiSidebarNav', () => {
     await expect.element(page.getByRole('tooltip', { name: 'Home' })).toBeInTheDocument()
     await expectAccessible(screen.container)
   })
+
+  it('keeps its labels inside a collapsed pane', async () => {
+    const screen = await render(
+      () => h('div', { class: 'is-collapsed' }, [h(UiSidebarNav, { groups: history })]),
+    )
+    const home = screen.getByRole('button', { name: 'Home' })
+    expect(home.element().querySelector('.label')!.getBoundingClientRect().width).toBeGreaterThan(20)
+  })
 })

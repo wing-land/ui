@@ -57,7 +57,7 @@ Color variables are named for their use, not for the color itself. For example, 
 
 <DocsTokens kind="base" />
 
-Keep the accent color to places that should draw the eye, such as the selected item, focus, and primary buttons. Do not use it for large areas such as the page background. `--color-accent-surface` is a light accent background for the selected item, such as the active pane in a switcher; put `--color-accent` text on it. `--color-sidebar` is a step darker than the page, so the working area stands out next to an app sidebar.
+Keep the accent color to places that should draw the eye, such as the selected item, focus, and primary buttons. Do not use it for large areas such as the page background. `--color-accent-surface` is a light accent background for the selected item, such as the active pane in a switcher; put `--color-accent` text on it. `--color-sidebar` is a step darker than the page, so the working area stands out next to an app sidebar. `--color-pane` is the background of a `UiPane`: the page color in light mode and `--color-field` in dark mode. `--color-markup` colors markup characters an editor shows, such as `#` and `**`.
 
 ### Status colors
 
@@ -124,5 +124,7 @@ Inter can be loaded as a web font: turn on `wingUi.font` in Nuxt, or load `@wing
 Body text is 16px with a line height of 1.8. To keep lines from getting too long, body text is at most `--width-prose` (40em) wide. Layouts are at most `--width-site` (1120px) wide; `--width-wide` (1600px) is for pages with side-by-side working areas. App sidebars are `--width-sidebar` (260px) wide, or `--width-sidebar-rail` (56px) when folded into an icon rail.
 
 For articles, prose.css sets the size and spacing of headings, paragraphs, lists, quotes, tables, images, and code inside `.prose`, tuned for Japanese text. For example, paragraphs are 1.5em apart, and lines break so that punctuation and small kana such as 「ゃ」 never start a line.
+
+For short text in a narrow column, such as a chat reply rendered from Markdown, add `prose--compact` next to `prose`. Headings stay close to the body size, spacing is tighter, and code blocks and tables scroll sideways instead of widening the column.
 
 When you place components or your own parts in an article, add the `ui-not-prose` class to them. prose.css does not apply inside it, so article styles never change how those parts look.

@@ -250,8 +250,9 @@ onMounted(() => {
 onUpdated(sort)
 onBeforeUnmount(() => observer?.disconnect())
 
+// One pane on a narrow screen needs no switcher: its own header already names it.
 const showSwitcher = computed(
-  () => (collapsed.value && panes.value.length > 0) || overflowing.value,
+  () => (collapsed.value && panes.value.length > 1) || overflowing.value,
 )
 
 function focusTab(id: string) {

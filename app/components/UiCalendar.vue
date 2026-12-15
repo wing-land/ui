@@ -498,7 +498,6 @@ const timeline = computed(() =>
   color: var(--color-text);
   font: inherit;
   font-size: 14px;
-  font-variant-numeric: tabular-nums;
   text-decoration: none;
   cursor: pointer;
 
@@ -625,7 +624,6 @@ const timeline = computed(() =>
   place-items: center;
   border-radius: 50%;
   font-size: 15px;
-  font-variant-numeric: tabular-nums;
 
   &.is-today {
     background: var(--color-accent);
